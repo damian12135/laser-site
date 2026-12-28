@@ -1,0 +1,36 @@
+name: Публикуване на сайта
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "7,37 * * * *" # обновява данните от метеостанцията
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      # Докато GitHub Pages не е включен в настройките, само сглобяваме, без да публикуваме
+      - id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/pages" --silent && echo "on=true" >> "$GITHUB_OUTPUT" || echo "GitHub Pages е изключен"
+      - run: python3 tools/weather.py
+      - run: python3 build.py
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.pages.outputs.on == 'true'
+        with:
+          path: dist
+      - id: deploy
+        if: steps.pages.outputs.on == 'true'
+        uses: actions/deploy-pages@v4
