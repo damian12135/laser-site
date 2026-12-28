@@ -8,7 +8,7 @@
   {{projects}} {{facts}} {{pubs име}}    списъкът с проекти, данните на проекта, статиите по него
   {{people}} {{team}}                    хората от src/bg/team.json: в началото и на страница „Екип“
   {{charts}}                             графиките на метеостанцията
-  {{space}} {{space7}}                   космическото време: в началната и за 7 дни
+  {{sun}} {{space}} {{space7}}           космическото време: Слънцето и Kp в началната, 7 дни
   {{w ключ поле}}                        стойност от метеостанцията, напр. {{w temp now}}
 """
 import html
@@ -255,7 +255,7 @@ def render(path, layout):
     if meta.get("kind") == "project":
         body = body.replace("{{facts}}", facts(meta)) + project_end(path)
     for name, fn in (("projects", project_rows), ("people", people), ("team", team), ("charts", lambda _: charts(WEATHER, HISTORY)),
-                     ("space", lambda _: space.home(SPACE)), ("space7", lambda _: space.page(SPACE))):
+                     ("sun", lambda _: space.sun(SPACE)), ("space", lambda _: space.home(SPACE)), ("space7", lambda _: space.page(SPACE))):
         body = re.sub(r"\{\{%s\}\}" % name, fn, body)
     body = re.sub(r"\{\{pubs (\w+)\}\}", pubs, body)
     body = re.sub(r"\{\{news (\w+)\}\}", news, body)

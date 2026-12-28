@@ -1,5 +1,6 @@
 """Блокът „Космическо време“ в началната и подробният раздел в страница „Метеостанция“."""
 import json
+import math
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -44,18 +45,35 @@ def flare(c):
     return c.replace(".", ",")
 
 
-def rows(space):
-    out = []
+def day(space):
+    """Изригванията от последните 24 часа или None, ако няма скорошни данни."""
     fl = fresh(space, "flares")
     if fl is not None:
-        day = [f for f in fl if datetime.now(timezone.utc) - datetime.fromisoformat(f["t"]) < timedelta(hours=24)]
-        top = max(day, key=lambda f: power(f["c"]), default=None)
-        out.append(("Слънчево изригване", "най-силното за 24 часа" + (f", в {local(top['t']):%H:%M} ч." if top else ""), "клас " + flare(top["c"]) if top else "няма"))
-    sc = fresh(space, "scales")
+        return [f for f in fl if datetime.now(timezone.utc) - datetime.fromisoformat(f["t"]) < timedelta(hours=24)]
+
+
+def sun(space):
+    """Слънцето: най-силното изригване за 24 часа. То и броят им задават колко е бурна сцената в sun.js."""
+    fl, sc = day(space), fresh(space, "scales")
+    if fl is None:
+        now = '<p class="say">Данните за изригванията в момента не са достъпни.</p>'
+        how = "Няма данни, затова Слънцето е показано спокойно."
+    elif not fl:
+        now = '<p class="t">Спокойно</p><p class="say">Няма изригвания за последните 24 часа</p>'
+        how = "Става по-бурно, когато NOAA засече изригвания."
+    else:
+        top = max(fl, key=lambda f: power(f["c"]))
+        now = f'<p class="t">{flare(top["c"])}</p><p class="say">Клас на най-силното изригване за 24 часа, в {local(top["t"]):%H:%M} ч.</p>'
+        how = "Колко е бурно, зависи от най-силното изригване. " + (
+            "Дъгата е изригването за 24 часа, мястото ѝ е условно." if len(fl) == 1 else
+            f"Дъгите са {'' if len(fl) <= 14 else 'най-силните 14 от '}изригванията за 24 часа ({len(fl)}), местата им са условни.")
+    rows = ""
     if sc:
         for k, name, note in (("R", "Радиосмущения", "на къси вълни, след изригване"), ("S", "Протонни бури", "поток частици от Слънцето")):
-            out.append((name, note, LEVEL[sc[k]] + (f" ({k}{sc[k]})" if sc[k] else "")))
-    return "<dl>" + "".join(f"<div><dt>{a}<small>{b}</small></dt><dd>{c}</dd></div>" for a, b, c in out) + "</dl>" if out else ""
+            rows += f"<div><dt>{name}<small>{note}</small></dt><dd>{LEVEL[sc[k]]}{f' ({k}{sc[k]})' if sc[k] else ''}</dd></div>"
+    data = json.dumps(sorted(((round(power(f["c"])[0] + math.log10(max(power(f["c"])[1], 1)), 2)) for f in fl or []), reverse=True)[:14])
+    return (f'<div class="now" data-flares="{data}"><p class="eye">Слънцето</p>{now}{f"<dl>{rows}</dl>" if rows else ""}</div>\n'
+            f'<p class="tag"><span class="if-live">Визуализация, не е снимка. {how}</span><span class="if-still">Визуализация, не е снимка.</span></p>')
 
 
 def updated(space):
@@ -65,11 +83,11 @@ def updated(space):
 def home(space):
     kp = index(space)
     if not kp:
-        return NONE + rows(space)
+        return NONE
     top = max(6, max(k["v"] for k in kp[-8:]))
     bars = "".join(f'<li><b>{num(k["v"])}</b><i style="height:{max(k["v"], .15) / top * 88:.1f}%"></i><span>{local(k["t"]):%H} ч.</span></li>' for k in kp[-8:])
-    return (f'<div class="kp"><div><p class="t"><small>Kp</small>{num(kp[-1]["v"])}</p><p class="say">{state(kp[-1]["v"])}</p></div>'
-            f'<div><ol class="bars" aria-label="Kp за последните 24 часа, през 3 часа">{bars}</ol></div></div>\n{rows(space)}\n'
+    return (f'<div class="kp"><div><p class="eye">Земята</p><p class="t"><small>Kp</small>{num(kp[-1]["v"])}</p><p class="say">{state(kp[-1]["v"])}</p></div>'
+            f'<div><ol class="bars" aria-label="Kp за последните 24 часа, през 3 часа">{bars}</ol></div></div>\n'
             f'<p class="note soft">Kp показва колко е смутено магнитното поле на Земята, от 0 до 9. От 5 нагоре е геомагнитна буря. Източник: {SOURCE}. Последно обновяване: {updated(space)}.</p>')
 
 

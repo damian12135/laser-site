@@ -1,15 +1,9 @@
 {
 // Глобус от светещи точки: камерата лети със скрола от София до Рожен и до Антарктида.
-// Чист WebGL, без библиотеки. Сушата идва от globe-data.js. Зарежда се от motion.js чак когато блокът наближи.
-const box=document.getElementById('places'), cv=document.getElementById('globe'), D2R=Math.PI/180;
-const gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'high-performance'});
-const force=document.documentElement.dataset.globe==='full'; // само за проверки
-const still=()=>{box.classList.add('still')};
-const data=window.GLOBE;
-if(!gl||!data||(!force&&(navigator.connection?.saveData||navigator.deviceMemory<=1)))still();
-else start();
-
-function start(){
+// Чист WebGL, без библиотеки. Сушата идва от globe-data.js. Общото за сцените е в scene.js.
+const box=document.getElementById('places'), D2R=Math.PI/180, data=window.GLOBE;
+Scene(box,document.getElementById('globe'),S=>{
+const {gl,prog,buf}=S;
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), mix=(a,b,k)=>a+(b-a)*k, soft=k=>k*k*(3-2*k);
 const at=(la,lo,r=1)=>[r*Math.cos(la*D2R)*Math.sin(lo*D2R),r*Math.sin(la*D2R),r*Math.cos(la*D2R)*Math.cos(lo*D2R)];
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -76,13 +70,6 @@ const quad=(a,b,c,d,s)=>{for(const v of [a,b,c,a,c,d])tri.push(...v,s)}, line=(a
   for(let i=0;i<20;i++){const a=i*Math.PI/10,b=a+Math.PI/10,c=[Math.cos(a)*.34,Math.sin(a)*.34,-.72],d=[Math.cos(b)*.34,Math.sin(b)*.34,-.72];line(c,d,1);if(i%5===0)line(c,[0,0,-z],.6)}
 }
 
-function prog(v,f){
-  const p=gl.createProgram();
-  for(const [t,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,(t===gl.FRAGMENT_SHADER?'precision highp float;':'')+s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}
-  gl.linkProgram(p);const c={};
-  return {p,u:n=>c[n]??=gl.getUniformLocation(p,n)};
-}
-const buf=(a,t=gl.ARRAY_BUFFER)=>{const b=gl.createBuffer();gl.bindBuffer(t,b);gl.bufferData(t,t===gl.ARRAY_BUFFER?new Float32Array(a):new Uint16Array(a),gl.STATIC_DRAW);return b};
 const B={pts:buf(pts),arcs:buf(arcs),pins:buf(pins),ball:buf(ball),grid:buf(grid),trail:buf(trail),paths:buf(paths),tri:buf(tri),edge:buf(edge),bi:buf(bi,gl.ELEMENT_ARRAY_BUFFER)};
 const round='float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,.35,d);';
 const P={
@@ -132,9 +119,7 @@ const P={
 };
 
 const satQ=new Float32Array(sats.flatMap(q=>q.slice(0,4))), satV=new Float32Array(sats.map(q=>q[4]));
-let W=0,H=0,D=1,max=2;
-function size(){W=cv.clientWidth;H=cv.clientHeight;D=Math.min(devicePixelRatio||1,W<900?1.75:2,max);cv.width=W*D;cv.height=H*D}
-
+let W=0,H=0,D=1;
 // Спирки на камерата: дял от скрола, посока, колко към центъра на Земята гледа, разстояние, наклон
 const M=at(42.35,24.95);
 const stops=[[0,at(24,-28),.196,5.1,.12],[.2,at(41,20),.13,2.5,.42],[.32,at(42,21),.12,2.2,.46],[.48,M,0,.215,.72],[.62,M,0,.2,.66],[.82,BA,0,.78,.62],[1,BA,0,.62,.5]];
@@ -159,18 +144,11 @@ function view(p,t){
   return {m:mm(Q,V),eye,d:c.d,dir:T};
 }
 const labels=[...box.querySelectorAll('.pin-l')].map((e,i)=>({e,p:[TU,RO,BA][i]}));
-function use(o,b,n,extra){
-  gl.useProgram(o.p);gl.bindBuffer(gl.ARRAY_BUFFER,b);
-  const a=gl.getAttribLocation(o.p,'a'),st=(n+(extra?1:0))*4;
-  gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,st,0);
-  const r=extra?gl.getAttribLocation(o.p,'r'):-1;
-  if(r>=0){gl.enableVertexAttribArray(r);gl.vertexAttribPointer(r,1,gl.FLOAT,false,st,n*4)}
-  return ()=>{gl.disableVertexAttribArray(a);if(r>=0)gl.disableVertexAttribArray(r)};
-}
-function draw(now){
-  const r=box.getBoundingClientRect(),run=r.height-innerHeight,p=run>10?clamp(-r.top/run):.25,t=now/1000;
+const use=(o,b,n,x)=>S.use(o,b,x?{a:n,r:1}:{a:n});
+return now=>{
+  ({W,H,D}=S);const p=S.p(),t=now/1000;
   const {m,eye,d,dir}=view(p,t),near=clamp((1.1-d)/.6)*clamp((dir[1]-.3)*4),south=clamp((2-d)/.9)*clamp((-dir[1]-.45)*5);
-  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.viewport(0,0,W*D,H*D);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   const base=(o,b,n,x)=>{const end=use(o,b,n,x);gl.uniformMatrix4fv(o.u('m'),false,m);gl.uniform3fv(o.u('eye'),eye);gl.uniform1f(o.u('dpr'),D);gl.uniform1f(o.u('t'),t%1000);return end};
   let end;
@@ -187,9 +165,9 @@ function draw(now){
     end=base(P.paths,B.paths,3);gl.uniform1f(P.paths.u('k'),sky);gl.drawArrays(gl.LINES,0,paths.length/3);end();
     end=base(P.trail,B.trail,2);gl.uniform4fv(P.trail.u('q'),satQ);gl.uniform1fv(P.trail.u('sp'),satV);gl.uniform1f(P.trail.u('k'),sky);gl.drawArrays(gl.POINTS,0,trail.length/2);end();
     for(const q of sats.slice(0,3)){
-      const u=q[3]+q[4]*(t%1000),c=orbit(q,u),z=unit(c),x=unit(sub(orbit(q,u+.01*Math.sign(q[4])),c)),y=cross(z,x),k=sky*clamp((Math.hypot(...sub(eye,c))-.3)/.4),S=.046;
+      const u=q[3]+q[4]*(t%1000),c=orbit(q,u),z=unit(c),x=unit(sub(orbit(q,u+.01*Math.sign(q[4])),c)),y=cross(z,x),k=sky*clamp((Math.hypot(...sub(eye,c))-.3)/.4),Z=.046;
       if(k<=0)continue;
-      const w=new Float32Array([...mul(x,S),0,...mul(y,S),0,...mul(z,S),0,...c,1]);
+      const w=new Float32Array([...mul(x,Z),0,...mul(y,Z),0,...mul(z,Z),0,...c,1]);
       for(const [b,l,type,e] of [[B.tri,tri,gl.TRIANGLES,0],[B.edge,edge,gl.LINES,1]]){end=base(P.body,b,4);gl.uniformMatrix4fv(P.body.u('w'),false,w);gl.uniform1f(P.body.u('k'),k);gl.uniform1f(P.body.u('edge'),e);gl.drawArrays(type,0,l.length/4);end()}
     }
   }
@@ -204,18 +182,6 @@ function draw(now){
     e.style.opacity=front&&!hide&&c[3]>0?show[i].toFixed(2):0;
     e.style.transform=`translate(${((c[0]/c[3]+1)/2*W).toFixed(1)}px,${((1-c[1]/c[3])/2*H).toFixed(1)}px)`;
   });
-}
-// Рисува се само докато се вижда. Ако устройството не смогва, първо пада резкостта, после остава картина.
-let id=0,last=0,slow=0,n=0;
-const loop=t=>{
-  draw(t);
-  if(last&&!force){n++;if(t-last>45)slow++;if(n>=40){if(slow>24){if(max>1){max=1;size()}else{off();still();return}}n=slow=0}}
-  last=t;id=requestAnimationFrame(loop);
 };
-const off=()=>{cancelAnimationFrame(id);id=0;last=0};
-const io=new IntersectionObserver(([e])=>{off();if(e.isIntersecting&&!box.classList.contains('still'))id=requestAnimationFrame(loop)});
-cv.addEventListener('webglcontextlost',()=>{off();io.disconnect();still()});
-addEventListener('resize',()=>{if(cv.clientWidth!==W||cv.clientHeight!==H)size()});
-size();draw(performance.now());box.classList.add('live');io.observe(box);
-}
+});
 }

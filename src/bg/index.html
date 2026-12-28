@@ -13,10 +13,10 @@ desc: LASER е лабораторията за земно и космическ�
 </div></div>
 </section>
 <!--nav-->
-<section class="band" id="about"><div class="view"><canvas id="ant" aria-hidden="true"></canvas><div class="in">
+<section class="band" id="about" data-scene="antenna"><div class="view"><img class="pic" src="img/antenna.webp" alt="" loading="lazy"><canvas id="ant" aria-hidden="true"></canvas><div class="in">
 <div class="step"><p class="eye">Кои сме ние</p><h2>Изследваме Слънцето и Космоса с антени, които сами проектираме</h2><p>LASER е лабораторията за земно и космическо радио в ТУ – София. Наблюдаваме Слънцето от Антарктида, участваме в българската станция на телескопа LOFAR и ще картографираме водорода в Млечния път.</p></div>
 </div>
-<p class="tag"><b id="mhz"></b>Логопериодична антена, каквато следи Слънцето в Антарктида. Схематичен модел.</p></div></section>
+<p class="tag"><b id="mhz">50 – 1000 MHz</b>Логопериодична антена, каквато следи Слънцето в Антарктида. Схематичен модел.</p></div></section>
 <section class="band" id="projects"><div class="in"><div class="ttl"><h2>Проекти</h2><a class="btn" href="projects.html">Всички проекти</a></div><div class="cards">
 <article class="card w"><img src="img/hydrogen.jpg" alt="Дамян Георгиев представя облъчвателя на Националния форум за космически изследвания 2026"><h3><a href="hydrogen.html">Водородът в Млечния път</a></h3><p class="soft">Проектирахме облъчвател тип диск-Яги за 3,7-метровата си антена. С него ще картографираме излъчването на неутралния водород на 1420 MHz в различни посоки на Галактиката.</p></article>
 <article class="card w"><img src="img/polar.jpg" alt="Логопериодичната антена на българската база" loading=lazy><h3><a href="polar.html">Полярни изследвания</a></h3><p class="soft">Два сезона измерваме Слънцето, йоносферата и магнитното поле на Земята от българската база „Св. Климент Охридски“ в Антарктида.</p></article>
@@ -32,7 +32,7 @@ desc: LASER е лабораторията за земно и космическ�
 <div class="film">{{video https://www.youtube-nocookie.com/embed/PljuAHD1do8?autoplay=1&hl=bg|film.jpg|Учени от ТУ – София със своя апаратура на Антарктида}}
 <div><span class="d">Януари – февруари 2025</span><h3>Антарктическа експедиция</h3><p class="soft">Йоносферни, слънчеви и магнитни измервания в българската база. Филмът е на български, с английски субтитри.</p><p><a href="polar.html#season-1">Повече за експедицията</a></p></div></div>
 </div></section>
-<section class="band" id="places"><div class="view">
+<section class="band" id="places" data-scene="globe-data globe"><div class="view">
 <img class="pic" src="img/globe-1.webp" alt="" loading="lazy"><img class="pic" src="img/globe-2.webp" alt="" loading="lazy"><img class="pic" src="img/globe-3.webp" alt="" loading="lazy">
 <canvas id="globe" aria-hidden="true"></canvas>
 <div aria-hidden="true"><span class="pin-l">ТУ – София</span><span class="pin-l">LOFAR-BG</span><span class="pin-l">Българската база</span></div>
@@ -49,7 +49,9 @@ desc: LASER е лабораторията за земно и космическ�
 <figure><img src="img/polar-10.jpg" alt="Постройки на брега под заснежен хълм"><figcaption>Базата откъм залива</figcaption></figure>
 <p class="place"><b>Антарктида</b></p>
 </div></section>
-<section class="band dark" id="space"><div class="in"><h2>Космическо време</h2>
+<section class="band dark" id="space"><div class="pinbox" data-scene="sun"><div class="view"><img class="pic" src="img/sun.webp" alt="" loading="lazy"><canvas id="sun" aria-hidden="true"></canvas><div class="in"><h2>Космическо време</h2>
+{{sun}}</div></div></div>
+<div class="in">
 {{space}}
 <p class="more"><a class="btn" href="weather.html#space">Последните 7 дни</a></p>
 </div></section>
@@ -107,4 +109,3 @@ desc: LASER е лабораторията за земно и космическ�
 <div><h3>Къде сме</h3><p>Технически университет – София<br>бул. „Св. Климент Охридски“ 8, 1756 София</p></div>
 <div><h3>Всичко останало</h3><p>Телефон, форма за контакт, карта и пощенски адрес.</p><p class="more"><a class="btn n" href="contact.html">Към контактите</a></p></div>
 </div></section>
-<script src="antenna.js" defer></script>

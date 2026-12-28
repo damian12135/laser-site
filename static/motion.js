@@ -124,7 +124,7 @@ const slide=(x,y,r=0)=>(e,k)=>{e.style.transform=k<1?`translate(${px(x,k)},${px(
 const root=document.documentElement, tall=matchMedia('(min-height:600px)');
 const proj=document.getElementById('projects'), inn=proj?.querySelector('.in'), track=proj?.querySelector('.cards'), cards=track?[...track.children]:[];
 let travel=0, bar;
-// Къде работим: трите текста се сменят със скрола; самият глобус (globe.js) се зарежда, когато наближи
+// Къде работим: трите текста се сменят със скрола; самият глобус е в globe.js
 const places=document.getElementById('places'), stops=places?$$('.stop',places):[], pics=places?$$('.pic',places):[], edges=[[-1,.36],[.4,.66],[.76,2]], rest=[.26,.55,.95];
 function tour(){
   const r=places.getBoundingClientRect(),run=r.height-innerHeight; if(r.top>innerHeight||r.bottom<0||run<10)return;
@@ -134,10 +134,15 @@ function tour(){
     s.style.opacity=pics[i].style.opacity=k.toFixed(3);s.style.setProperty('--dy',(46*(1-a)-46*b).toFixed(1)+'px');s.style.pointerEvents=k>.5?'':'none';
   });
 }
-if(places)new IntersectionObserver(([e],o)=>{
-  if(!e.isIntersecting)return; o.disconnect();
-  for(const f of ['globe-data.js','globe.js']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>places.classList.add('still');document.body.append(s)}
-},{rootMargin:'150% 0px'}).observe(places);
+// 3D сцените се теглят след началния екран, всяка чак когато блокът ѝ наближи
+const scenes=$$('[data-scene]'), loaded={};
+const script=f=>loaded[f]??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=f;s.onload=ok;s.onerror=no;document.body.append(s)});
+const near=new IntersectionObserver(list=>{for(const {isIntersecting,target:e} of list)if(isIntersecting){
+  near.unobserve(e);
+  e.dataset.scene.split(' ').reduce((q,f)=>q.then(()=>script(f+'.js')),script('scene.js')).catch(()=>e.classList.add('still'));
+}},{rootMargin:'150% 0px'});
+const arm=()=>scenes.forEach(e=>near.observe(e));
+document.readyState==='complete'?arm():addEventListener('load',arm);
 if(home){
   bar=document.createElement('div');bar.className='bar';bar.setAttribute('aria-hidden','true');inn.append(bar);
 
