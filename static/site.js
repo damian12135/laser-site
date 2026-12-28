@@ -1,37 +1,25 @@
 {
-// Карта на секциите: подчертава текущата и сменя цвета си според фона под нея
-const map=document.getElementById('map'), links=[...map.querySelectorAll('a')];
-const bands=[...document.querySelectorAll('.band,#top,.scene,footer')];
+const bar=document.getElementById('bar'), burger=bar.querySelector('button'), menu=document.getElementById('menu');
 const home=document.body.classList.contains('home');
-const secs=home?links.map(a=>document.querySelector(a.hash)):[];
-let cur=-1, busy=false;
-function mark(i){
-  if(i===cur)return; cur=i;
-  links.forEach((a,k)=>k===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
-  const ul=map.firstElementChild, a=links[i];
-  if(ul.scrollWidth>ul.clientWidth)ul.scrollTo({left:a.offsetLeft-(ul.clientWidth-a.offsetWidth)/2,behavior:'smooth'});
-}
-function draw(){
-  busy=false;
-  if(home){
-    const y=innerHeight*.4, end=scrollY+innerHeight>=document.documentElement.scrollHeight-4;
-    let i=0; secs.forEach((s,k)=>{if(s.getBoundingClientRect().top<=y)i=k});
-    mark(end&&scrollY>0?secs.length-1:i);
-  }else if(+document.body.dataset.section>=0)mark(+document.body.dataset.section);
-  const boxes=bands.map(b=>[b.getBoundingClientRect(),b.classList.contains('dark')]);
-  for(const a of links){
-    const r=a.getBoundingClientRect(), y=r.top+r.height/2;
-    const b=boxes.findLast(([q])=>q.top<=y&&q.bottom>y);
-    a.classList.toggle('on-dark',!!b&&b[1]);
-  }
-}
-const ask=()=>{if(!busy){busy=true;requestAnimationFrame(draw)}};
-addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);addEventListener('load',ask);draw();
+// Менюто горе е прозрачно върху снимката и става плътно, щом тръгнеш надолу
+const solid=()=>bar.classList.toggle('on',scrollY>(home?90:24));
+addEventListener('scroll',solid,{passive:true});solid();
 
 // Плавен скрол с колелцето и при клик (библиотеката Lenis, както на endurosat.com).
 // respectReducedMotion:false, защото иначе спира, когато в Windows са изключени анимациите.
 const lenis=new Lenis({autoRaf:true,lerp:.09,respectReducedMotion:false});
 window.lenis=lenis;
+// На телефон менюто се отваря на цял екран
+function toggle(open){
+  bar.classList.toggle('open',open);burger.setAttribute('aria-expanded',open);burger.textContent=open?'Затвори':'Меню';
+  for(const e of document.querySelectorAll('#top,main,footer'))e.inert=open;
+  open?lenis.stop():lenis.start();
+}
+burger.addEventListener('click',()=>toggle(!bar.classList.contains('open')));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&bar.classList.contains('open')){toggle(false);burger.focus()}});
+matchMedia('(min-width:1100px)').addEventListener('change',()=>toggle(false));
+addEventListener('pageshow',e=>{if(e.persisted)toggle(false)});
+
 document.addEventListener('click',e=>{
   const a=e.target.closest('a[href^="#"]');
   if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;
@@ -72,10 +60,34 @@ document.addEventListener('securitypolicyviolation',e=>{
 });
 
 // Новини: филтър по година
-const years=[...document.querySelectorAll('.years button')];
+const years=[...document.querySelectorAll('.years:not(.range) button')];
 for(const b of years)b.addEventListener('click',()=>{
   for(const x of years)x.setAttribute('aria-pressed',x===b);
   for(const p of document.querySelectorAll('.posts .item'))p.hidden=!!b.dataset.year&&p.dataset.year!==b.dataset.year;
   lenis.resize();
 });
+
+// Графики: избор на период и стойност под курсора или със стрелките
+const ranges=[...document.querySelectorAll('.range button')];
+for(const b of ranges)b.addEventListener('click',()=>{
+  for(const x of ranges)x.setAttribute('aria-pressed',x===b);
+  document.querySelector('.charts').classList.toggle('week',b.dataset.range==='r7');
+});
+for(const g of document.querySelectorAll('.plot')){
+  const v=JSON.parse(g.dataset.v), cross=document.createElement('span'), dot=document.createElement('i'), read=document.createElement('span');
+  cross.className='cross';read.className='read';cross.append(dot);read.setAttribute('role','status');
+  let at=v.length-1;
+  const show=i=>{
+    at=Math.min(v.length-1,Math.max(0,i));const [x,y,val,t]=v[at],b=document.createElement('b');
+    b.textContent=val;read.replaceChildren(b,t);
+    if(!read.isConnected)g.append(cross,read);
+    cross.style.left=x+'%';dot.style.top=y+'%';
+    const w=g.clientWidth,h=read.offsetWidth/2;read.style.left=Math.min(w-h,Math.max(h-40,x/100*w))+'px';
+  };
+  const hide=()=>{cross.remove();read.remove()};
+  const near=e=>{const r=g.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100;let k=0;v.forEach((p,i)=>{if(Math.abs(p[0]-x)<Math.abs(v[k][0]-x))k=i});show(k)};
+  g.addEventListener('pointermove',near);g.addEventListener('pointerdown',near);g.addEventListener('pointerleave',hide);
+  g.addEventListener('focus',()=>{if(g.matches(':focus-visible'))show(v.length-1)});g.addEventListener('blur',hide);
+  g.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1,Home:-1e4,End:1e4}[e.key];if(d){e.preventDefault();show(at+d)}});
+}
 }

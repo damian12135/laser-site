@@ -9,13 +9,13 @@ desc: LASER е лабораторията за земно и космическ�
 <a href="https://ftk.tu-sofia.bg/" target="_blank" rel="noopener" data-tip="Към сайта на ФТК"><span>Факултет по<br>телекомуникации</span><img src="img/ftk.svg" alt="Лого на ФТК" width="67" height="58"></a></header>
 <div class="hero"><div class="in">
 <h1><b><i><i>LASER</i></i> <i><i>LAB</i></i></b><span>Лаборатория за земно и космическо радио</span></h1>
-<div class="act"><a class="btn" href="#projects">Виж проектите</a><a class="btn b" href="#contact">Свържи се с нас</a></div>
+<div class="act"><a class="btn" href="projects.html">Виж проектите</a><a class="btn b" href="contact.html">Свържи се с нас</a></div>
 </div></div>
 </section>
 <!--nav-->
-<section class="band" id="projects"><div class="in"><h2>Проекти</h2><div class="cards">
+<section class="band" id="projects"><div class="in"><div class="ttl"><h2>Проекти</h2><a class="btn" href="projects.html">Всички проекти</a></div><div class="cards">
 <article class="card w"><img src="img/hydrogen.jpg" alt="Дамян Георгиев представя облъчвателя на Националния форум за космически изследвания 2026"><h3><a href="hydrogen.html">Водородът в Млечния път</a></h3><p class="soft">Проектирахме облъчвател тип диск-Яги за 3,7-метровата си антена. С него ще картографираме излъчването на неутралния водород на 1420 MHz в различни посоки на Галактиката.</p></article>
-<article class="card w"><img src="img/polar.jpg" alt="Логопериодичната антена на българската база" loading=lazy><h3><a href="polar.html">Полярни изследвания</a></h3><p class="soft">От декември 2024 до март 2025 измервахме Слънцето, йоносферата и магнитното поле на Земята от българската база „Св. Климент Охридски“ в Антарктида.</p></article>
+<article class="card w"><img src="img/polar.jpg" alt="Логопериодичната антена на българската база" loading=lazy><h3><a href="polar.html">Полярни изследвания</a></h3><p class="soft">Два сезона измерваме Слънцето, йоносферата и магнитното поле на Земята от българската база „Св. Климент Охридски“ в Антарктида.</p></article>
 <article class="card"><img src="img/lofar.jpg" alt="Монтаж на антенен елемент на площадката на станцията" loading=lazy><h3><a href="lofar.html">LOFAR-BG</a></h3><p class="soft">Българската станция на европейския радиотелескоп LOFAR е в строеж. Работим с ИА с НАО – БАН, Софийския и Шуменския университет.</p></article>
 <article class="card"><img src="img/scope.jpg" alt="Генератор и осцилоскоп в лабораторията" loading=lazy><h3><a href="iot.html">IoT за умни градове</a></h3><p class="soft">Разработваме безжична свързаност с Findy ООД. Проектът е съфинансиран от Европейския съюз.</p></article>
 <article class="card"><img src="img/stellar.jpg" alt="Упражнение от антенната школа в ТУ – София" loading=lazy><h3><a href="stellar.html">STELLAR</a></h3><p class="soft">Проект по Horizon 2020 за развитие на експертизата по LOFAR заедно с ASTRON (Нидерландия) и DIAS (Ирландия).</p></article>
@@ -26,7 +26,7 @@ desc: LASER е лабораторията за земно и космическ�
 </ul>
 <p class="more"><a class="btn" href="news.html">Всички новини</a></p>
 <div class="film">{{video https://www.youtube-nocookie.com/embed/PljuAHD1do8?autoplay=1&hl=bg|film.jpg|Учени от ТУ – София със своя апаратура на Антарктида}}
-<div><span class="d">Януари – февруари 2025</span><h3>Антарктическа експедиция</h3><p class="soft">Йоносферни, слънчеви и магнитни измервания в българската база. Филмът е на български, с английски субтитри.</p><p><a href="news-antarctica.html">Повече за експедицията</a></p></div></div>
+<div><span class="d">Януари – февруари 2025</span><h3>Антарктическа експедиция</h3><p class="soft">Йоносферни, слънчеви и магнитни измервания в българската база. Филмът е на български, с английски субтитри.</p><p><a href="polar.html#season-1">Повече за експедицията</a></p></div></div>
 </div></section>
 <section class="scene dark" aria-label="Снимки от Антарктида"><div class="stage">
 <figure class="main"><img src="img/polar-07.jpg" alt="Базата отгоре: червени постройки сред скали и сняг"><figcaption>Базата „Св. Климент Охридски“<a class="btn" href="polar.html">Полярни изследвания</a></figcaption></figure>
@@ -45,6 +45,7 @@ desc: LASER е лабораторията за земно и космическ�
 <div><dt>Валеж<small>най-силен за 24 часа: {{w rain max}} mm/h</small></dt><dd>{{w rain now}} mm/h</dd></div>
 </dl></div>
 <p class="note soft">Измерено от станцията на LASER в ТУ – София, бул. „Св. Климент Охридски“ 8. Последно обновяване: {{w time}}. Данните за космическото време предстоят.</p>
+<p class="more"><a class="btn" href="weather.html">Графики за 24 часа и 7 дни</a></p>
 </div></section>
 <section class="band dark" id="lab"><div class="in two">
 <img src="img/vna.jpg" alt="Векторни анализатори Keysight и Anritsu" loading="lazy">
@@ -57,23 +58,18 @@ desc: LASER е лабораторията за земно и космическ�
 <div><dt>Векторни анализатори</dt><dd>9 kHz – 44 GHz</dd></div>
 <div><dt>Осцилоскопи и генератори</dt><dd>0,001 Hz – 40 GHz</dd></div>
 <div><dt>Софтуер</dt><dd>ANSYS, Mician µWave, Ticra CHAMP 3D</dd></div>
-</dl></div>
+</dl><p class="more"><a class="btn" href="lab.html">Цялата апаратура</a></p></div>
 </div></section>
 <section class="band" id="team"><div class="in"><h2>Екип</h2>
 <img class="all" src="img/team.jpg" alt="Екипът на LASER пред параболична антена" width="1280" height="646" loading="lazy">
 <div class="ppl">
-<div><img src="img/petkov.jpg" alt="Петър Петков" loading="lazy"><h3>Петър Петков</h3><p class="soft">доц. д-р, ръководител на групата</p><a href="https://orcid.org/0000-0002-1117-0393">ORCID</a></div>
-<div><img src="img/iliev.jpg" alt="Илия Илиев" loading="lazy"><h3>Илия Илиев</h3><p class="soft">проф. д-р</p><a href="https://orcid.org/0000-0002-3318-9159">ORCID</a></div>
-<div><img src="img/velchev.jpg" alt="Юлиян Велчев" loading="lazy"><h3>Юлиян Велчев</h3><p class="soft">доц. д-р</p><a href="https://orcid.org/0000-0002-1157-7177">ORCID</a></div>
-<div><img src="img/miletiev.jpg" alt="Росен Милетиев" loading="lazy"><h3>Росен Милетиев</h3><p class="soft">доц. д.н.</p><a href="https://orcid.org/0000-0001-8050-1232">ORCID</a></div>
-<div><img src="img/brusev.jpg" alt="Тихомир Брусев" loading="lazy"><h3>Тихомир Брусев</h3><p class="soft">доц. д-р</p><a href="https://orcid.org/0000-0001-7198-2847">ORCID</a></div>
-<div><img src="img/bonev.jpg" alt="Бончо Бонев" loading="lazy"><h3>Бончо Бонев</h3><p class="soft">доц. д-р</p><a href="https://orcid.org/0000-0002-9903-6892">ORCID</a></div>
-<div><img src="img/nachev.jpg" alt="Ивайло Начев" loading="lazy"><h3>Ивайло Начев</h3><p class="soft">гл. ас. д-р</p><a href="https://orcid.org/0000-0002-9552-4100">ORCID</a></div>
-<div><img src="img/aleksieva.jpg" alt="Павлина Алексиева" loading="lazy"><h3>Павлина Алексиева</h3><p class="soft">магистър, докторант</p><a href="https://orcid.org/0009-0009-9869-1172">ORCID</a></div>
-</div></div></section>
+{{people}}
+</div>
+<p class="more"><a class="btn" href="team.html">Контакти и публикации на екипа</a></p>
+</div></section>
 <section class="band" id="contact"><div class="in">
 <h2>Контакти</h2>
-<div><h3>Пиши ни</h3><a href="mailto:laserlab@tu-sofia.bg">laserlab@tu-sofia.bg</a><br><a href="https://docs.google.com/forms/d/e/1FAIpQLSdb40ON1mm71Db8czbRYjBFvsbtwE6iXXwcPuGWjBz00nSzJg/viewform">Форма за контакт</a></div>
-<div><h3>Пощенски адрес</h3><p>Технически университет – София<br>Катедра „Радиокомуникации“<br>бул. „Св. Климент Охридски“ 8, 1756 София<br>за Петър Петков</p></div>
-<div><h3>На място</h3><a href="https://www.google.com/maps?q=42.656939,23.356188">Карта на ТУ – София</a></div>
+<div><h3>Пиши ни</h3><a href="mailto:laserlab@tu-sofia.bg">laserlab@tu-sofia.bg</a></div>
+<div><h3>Къде сме</h3><p>Технически университет – София<br>бул. „Св. Климент Охридски“ 8, 1756 София</p></div>
+<div><h3>Всичко останало</h3><p>Телефони, форма за контакт, карта и пощенски адрес.</p><p class="more"><a class="btn n" href="contact.html">Към контактите</a></p></div>
 </div></section>

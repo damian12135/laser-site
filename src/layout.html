@@ -11,18 +11,13 @@
 <link rel="preload" href="fonts/sofia-sans-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
-<body class="{{kind}}" data-section="{{section}}">
+<body class="{{kind}}">
 <a class="skip" href="{{main}}">Към съдържанието</a>
+<div id="bar" role="banner"><a class="logo" href="index.html"><img src="logo.svg" alt="LASER Lab, начална страница" width="154" height="40"></a>
+<button type="button" aria-expanded="false" aria-controls="menu">Меню</button>
+<nav id="menu" aria-label="Главно меню" data-lenis-prevent><ul>
+{{menu}}</ul></nav></div>
 {{top}}
-<nav id="map" aria-label="Секции"><ul>
-<li><a href="{{home}}#top">Начало</a></li>
-<li><a href="{{home}}#projects">Проекти</a></li>
-<li><a href="{{home}}#news">Новини</a></li>
-<li><a href="{{home}}#weather">Метеостанция</a></li>
-<li><a href="{{home}}#lab">Апаратура</a></li>
-<li><a href="{{home}}#team">Екип</a></li>
-<li><a href="{{home}}#contact">Контакти</a></li>
-</ul></nav>
 <main id="main">
 {{body}}
 </main>

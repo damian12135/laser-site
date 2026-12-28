@@ -9,11 +9,11 @@ for(const h of $$('.band h2')){
   const m=document.createElement('span');m.className='mask';m.append(s);h.append(m);
 }
 // Снимките получават рамка, в която се мащабират
-for(const i of $$('.card>img,.pair>div>img,.two>img,.gal img,.full img')){
+for(const i of $$('.card>img,.row>img,.pair>div>img,.two>img,.gal img,.full img')){
   const p=document.createElement('span');p.className='ph';i.before(p);p.append(i);
 }
 const home=document.body.classList.contains('home');
-if(!home)for(const e of $$('.card,.posts .item,.near a,.news li,.film>*,.pair>div,.wx>div,.wx dl>div,.note,.two>*,.all,.ppl>div,#contact .in>div,.txt>*:not(h2),.gal figure,.full figure,.sub .band .video'))
+if(!home)for(const e of $$('.card,.row,.who>*,.chart,.reach>div,.facts>div,.posts .item,.near a,.news li,.film>*,.pair>div,.wx>div,.wx dl>div,.note,.two>*,.all,.ppl>div,#contact .in>div,.txt>*:not(h2),.gal figure,.full figure,.sub .band .video'))
   if(!e.parentElement.closest('.rv'))e.classList.add('rv');
 
 // Числата от метеостанцията се броят до стойността си
@@ -61,16 +61,17 @@ if(glow){
   top_.addEventListener('pointerleave',()=>{on=false;glow.classList.remove('on')});
 }
 
+// Страничното поле на блоковете, както е в style.css
+const foot=document.querySelector('footer'), pad=()=>parseFloat(getComputedStyle(foot).paddingLeft);
 // Снимките от Антарктида: голямата се свива на мястото си, другите идват отстрани
 const scene=document.querySelector('.scene'), stage=scene?.firstElementChild;
 const figs=scene?$$('figure',stage):[], place=scene?.querySelector('.place');
 function layout(W,H){
   if(W<1100){ // телефон и таблет: две горе, голямата в средата, две долу
-    const g=12,x=16,y=66,w=W-2*x,h=H-y-16,s=(w-g)/2,a=(h-2*g)*.29,b=(h-2*g)*.42;
+    const g=12,x=16,y=76,w=W-2*x,h=H-y-16,s=(w-g)/2,a=(h-2*g)*.29,b=(h-2*g)*.42;
     return [[x,y+a+g,w,b],[x,y,s,a],[x+s+g,y,s,a],[x,y+a+b+2*g,s,a],[x+s+g,y+a+b+2*g,s,a]];
   }
-  const css=getComputedStyle(document.documentElement);
-  const g=20,x=parseFloat(css.getPropertyValue('--l')),r=parseFloat(css.getPropertyValue('--r')),y=48,h=H-2*y,w=W-x-r,s=(w-2*g)*.29,m=w-2*g-2*s,a=(h-g)*.56,b=h-g-a;
+  const g=20,x=pad(),y=84,h=H-y-28,w=W-2*x,s=(w-2*g)*.29,m=w-2*g-2*s,a=(h-g)*.56,b=h-g-a;
   return [[x+s+g,y,m,h],[x,y,s,a],[x+s+m+2*g,y,s,b],[x,y+a+g,s,b],[x+s+m+2*g,y+b+g,s,a]];
 }
 function frame(){
@@ -110,7 +111,7 @@ function move(sel,fn,{from=1,to=.62,step=0,by}={}){
 }
 const px=(v,k)=>(v*(1-k)).toFixed(1)+'px', seenAt=k=>clamp(k*1.7).toFixed(3);
 const slide=(x,y,r=0)=>(e,k)=>{e.style.transform=k<1?`translate(${px(x,k)},${px(y,k)}) rotate(${(r*(1-k)).toFixed(2)}deg)`:'';e.style.opacity=seenAt(k)};
-const root=document.documentElement, wide=matchMedia('(min-width:1100px)'), tall=matchMedia('(min-height:600px)');
+const root=document.documentElement, tall=matchMedia('(min-height:600px)');
 const proj=document.getElementById('projects'), inn=proj?.querySelector('.in'), track=proj?.querySelector('.cards'), cards=track?[...track.children]:[];
 let travel=0, bar;
 if(home){
@@ -171,11 +172,10 @@ function measure(){
   root.classList.toggle('pin',tall.matches);
   travel=0;
   if(tall.matches){
-    const l=parseFloat(getComputedStyle(root).getPropertyValue('--l'))||16;
-    const free=wide.matches?Math.max(0,(root.clientWidth-236-48-1240)/2):0;
+    const free=Math.max(0,(root.clientWidth-2*pad()-1240)/2);
     inn.style.setProperty('--free',free+'px');
     const last=cards.at(-1);
-    travel=Math.max(0,last.offsetLeft+last.offsetWidth+(wide.matches?48:16)-inn.clientWidth);
+    travel=Math.max(0,last.offsetLeft+last.offsetWidth+pad()+free-inn.clientWidth);
     proj.style.setProperty('--travel',travel+'px');
   }else for(const c of cards)c.style.transform=c.style.opacity='';
   const H=innerHeight,max=root.scrollHeight-H;
