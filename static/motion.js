@@ -13,7 +13,7 @@ for(const i of $$('.card>img,.row>img,.pair>div>img,.two>img,.gal img,.full img'
   const p=document.createElement('span');p.className='ph';i.before(p);p.append(i);
 }
 const home=document.body.classList.contains('home');
-if(!home)for(const e of $$('.card,.row,.who>*,.chart,.reach>div,.facts>div,.posts .item,.near a,.news li,.film>*,.pair>div,.wx>div,.wx dl>div,.note,.two>*,.all,.ppl>div,#contact .in>div,.txt>*:not(h2),.gal figure,.full figure,.sub .band .video'))
+if(!home)for(const e of $$('.card,.row,.who>*,.chart,.why>div,.reach>div,.facts>div,.posts .item,.near a,.news li,.film>*,.pair>div,.wx>div,.wx dl>div,.note,.two>*,.all,.ppl>div,#contact .in>div,.txt>*:not(h2),.gal figure,.full figure,.sub .band .video'))
   if(!e.parentElement.closest('.rv'))e.classList.add('rv');
 
 // Числата от метеостанцията се броят до стойността си
@@ -31,10 +31,10 @@ const seen=new IntersectionObserver(list=>{
   for(const n of list)if(n.isIntersecting){
     const e=n.target; seen.unobserve(e);
     e.style.setProperty('--i',i++); e.classList.add('in-view');
-    if(e.matches('.wx .t,.wx dd'))count(e);
+    if(e.matches('.wx .t,.wx dd,.kp .t'))count(e);
   }
 },{rootMargin:'0px 0px -10% 0px'});
-$$('.mask,.rv,.wx .t,.wx dd').forEach(e=>seen.observe(e));
+$$('.mask,.rv,.wx .t,.wx dd,.kp .t').forEach(e=>seen.observe(e));
 
 // Надписът на бутона се превърта при посочване
 for(const b of $$('.btn')){
@@ -116,6 +116,25 @@ const proj=document.getElementById('projects'), inn=proj?.querySelector('.in'), 
 let travel=0, bar;
 if(home){
   bar=document.createElement('div');bar.className='bar';bar.setAttribute('aria-hidden','true');inn.append(bar);
+
+  // Кои сме ние: думите светват една след друга, докато четеш
+  for(const p of $$('#about .say')){
+    const words=p.textContent.split(' ');
+    p.replaceChildren(...words.flatMap((w,i)=>{const s=document.createElement('span');s.textContent=w;return i?[' ',s]:[s]}));
+  }
+  move('#about .say',(e,k)=>{const n=e.children.length;[...e.children].forEach((s,i)=>s.style.opacity=(.16+.84*clamp(k*n*1.15-i,0,1)).toFixed(2))},{from:.8,to:.2});
+  move('.why>div',(e,k,i)=>slide(i%2?120:-120,40)(e,k),{to:.66});
+
+  // Космическо време: числото расте, стълбчетата се вдигат едно след друго
+  move('.kp .t',(e,k)=>{e.style.transform=k<1?`scale(${(.55+.45*k).toFixed(3)})`:''},{to:.4});
+  move('.kp .say',slide(0,50),{to:.75});
+  move('.bars i',(e,k)=>{e.style.transform=k<1?`scaleY(${k.toFixed(3)})`:''},{from:.9,to:.5,step:.03,by:'.bars'});
+  move('.bars b',(e,k)=>{e.style.opacity=clamp(k*3-2).toFixed(2)},{from:.9,to:.5,step:.03,by:'.bars'});
+  move('#space dl>div',(e,k,i)=>slide(0,70+30*i)(e,k),{to:.72});
+
+  // Включи се: двете врати идват от двете страни и се срещат в средата
+  move('.way',(e,k,i)=>slide(i?260:-260,0,i?4:-4)(e,k),{to:.45,by:'.ways'});
+  move('.way li',(e,k)=>slide(0,40)(e,k),{to:.75});
 
   // Новини: линията се изтегля, снимката идва отляво, текстът отдясно
   move('.news li',(e,k)=>{e.style.setProperty('--line',k.toFixed(3))},{to:.62});

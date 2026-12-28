@@ -13,6 +13,11 @@ desc: LASER е лабораторията за земно и космическ�
 </div></div>
 </section>
 <!--nav-->
+<section class="band" id="about"><div class="in"><h2>Кои сме ние</h2>
+<p class="say">LASER е лабораторията за земно и космическо радио в Техническия университет – София. Наблюдаваме Слънцето от Антарктида, участваме в строежа на българската станция на телескопа LOFAR и създаваме антена, с която ще картографираме водорода в Млечния път.</p>
+<div class="why"><div><h3>Защо Слънцето</h3><p>Изригванията му могат да смутят радиовръзките, спътниковата навигация и електропреносните мрежи. Затова търсим начин да ги засичаме по-рано.</p></div>
+<div><h3>Защо антени</h3><p>С тях започва всяко радионаблюдение и всяка безжична връзка. Проектираме ги, изчисляваме ги на компютър и ги измерваме в собствена безехова камера.</p></div></div>
+</div></section>
 <section class="band" id="projects"><div class="in"><div class="ttl"><h2>Проекти</h2><a class="btn" href="projects.html">Всички проекти</a></div><div class="cards">
 <article class="card w"><img src="img/hydrogen.jpg" alt="Дамян Георгиев представя облъчвателя на Националния форум за космически изследвания 2026"><h3><a href="hydrogen.html">Водородът в Млечния път</a></h3><p class="soft">Проектирахме облъчвател тип диск-Яги за 3,7-метровата си антена. С него ще картографираме излъчването на неутралния водород на 1420 MHz в различни посоки на Галактиката.</p></article>
 <article class="card w"><img src="img/polar.jpg" alt="Логопериодичната антена на българската база" loading=lazy><h3><a href="polar.html">Полярни изследвания</a></h3><p class="soft">Два сезона измерваме Слънцето, йоносферата и магнитното поле на Земята от българската база „Св. Климент Охридски“ в Антарктида.</p></article>
@@ -36,6 +41,10 @@ desc: LASER е лабораторията за земно и космическ�
 <figure><img src="img/polar-10.jpg" alt="Постройки на брега под заснежен хълм"><figcaption>Базата откъм залива</figcaption></figure>
 <p class="place"><b>Антарктида</b>62,64° ю.ш., 60,36° з.д.</p>
 </div></section>
+<section class="band dark" id="space"><div class="in"><h2>Космическо време</h2>
+{{space}}
+<p class="more"><a class="btn" href="weather.html#space">Последните 7 дни</a></p>
+</div></section>
 <section class="band" id="weather"><div class="in"><h2>Метеостанция</h2>
 <div class="wx"><div><p class="t">{{w temp now}}<small>°C</small></p><p>За 24 часа: от {{w temp min}} до {{w temp max}} °C</p></div>
 <dl>
@@ -44,7 +53,7 @@ desc: LASER е лабораторията за земно и космическ�
 <div><dt>Атмосферно налягане<small>от {{w press min}} до {{w press max}} hPa</small></dt><dd>{{w press now}} hPa</dd></div>
 <div><dt>Валеж<small>най-силен за 24 часа: {{w rain max}} mm/h</small></dt><dd>{{w rain now}} mm/h</dd></div>
 </dl></div>
-<p class="note soft">Измерено от станцията на LASER в ТУ – София, бул. „Св. Климент Охридски“ 8. Последно обновяване: {{w time}}. Данните за космическото време предстоят.</p>
+<p class="note soft">Измерено от станцията на LASER в ТУ – София, бул. „Св. Климент Охридски“ 8. Последно обновяване: {{w time}}.</p>
 <p class="more"><a class="btn" href="weather.html">Графики за 24 часа и 7 дни</a></p>
 </div></section>
 <section class="band dark" id="lab"><div class="in two">
@@ -67,6 +76,23 @@ desc: LASER е лабораторията за земно и космическ�
 </div>
 <p class="more"><a class="btn" href="team.html">Към екипа</a></p>
 </div></section>
+<section class="band" id="join"><div class="in"><h2>Включи се</h2>
+<div class="ways">
+<div class="way"><p class="for">За кандидат-студенти</p><h3>Искам да уча</h3><p>Преподаваме във Факултета по телекомуникации (ФТК) на ТУ – София. Това са програмите, които водят към нашата работа.</p>
+<ul>
+<li><span>Бакалавър, 4 години</span><a href="https://tu-sofia.bg/bg/specialty/telekomunikatsii-3">Телекомуникации</a></li>
+<li><span>Магистър, 1 година</span><a href="https://tu-sofia.bg/bg/specialty/aerokosmiceski-komunikacii">Аерокосмически комуникации</a></li>
+<li><span>Магистър, 1 година</span><a href="https://tu-sofia.bg/bg/specialty/telekomunikatsii">Телекомуникации</a></li>
+<li><span>Доктор</span><a href="https://tu-sofia.bg/bg/faculties/faculty-of-telecommunications">Докторски програми на ФТК</a></li>
+</ul>
+<p class="more"><a class="btn n" href="https://priem.tu-sofia.bg">Прием в ТУ – София</a></p></div>
+<div class="way dark"><p class="for">За фирми и организации</p><h3>Искам проект с вас</h3><p>Работим заедно или поемаме всичко, според това какво е нужно.</p>
+<ul>
+<li><span>Съвместен проект</span>Делим работата. Партньорът дава опита си в своята област, а ние научната експертиза и измервателната база. Така работим с <a href="iot.html">Findy ООД</a>.</li>
+<li><span>Проект по задание</span>Партньорът описва какво му трябва, а ние поемаме цялата разработка.</li>
+</ul>
+<p class="more"><a class="btn" href="mailto:laserlab@tu-sofia.bg?subject=%D0%9F%D1%80%D0%B5%D0%B4%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%B7%D0%B0%20%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82">Изпрати запитване</a></p></div>
+</div></div></section>
 <section class="band" id="contact"><div class="in">
 <h2>Контакти</h2>
 <div><h3>Пиши ни</h3><a href="mailto:laserlab@tu-sofia.bg">laserlab@tu-sofia.bg</a></div>

@@ -8,6 +8,7 @@
   {{projects}} {{facts}} {{pubs име}}    списъкът с проекти, данните на проекта, статиите по него
   {{people}} {{team}}                    хората от src/bg/team.json: в началото и на страница „Екип“
   {{charts}}                             графиките на метеостанцията
+  {{space}} {{space7}}                   космическото време: в началната и за 7 дни
   {{w ключ поле}}                        стойност от метеостанцията, напр. {{w temp now}}
 """
 import html
@@ -17,6 +18,7 @@ import shutil
 from datetime import date
 from pathlib import Path
 
+import space
 from charts import charts
 
 ROOT = Path(__file__).parent
@@ -25,6 +27,7 @@ DIST = ROOT / "dist"
 SITE = "https://damian12135.github.io/laser-site/"
 WEATHER = json.loads((ROOT / "data/weather.json").read_text(encoding="utf8"))
 HISTORY = json.loads((ROOT / "data/history.json").read_text(encoding="utf8"))
+SPACE = json.loads((ROOT / "data/space.json").read_text(encoding="utf8"))
 TEAM = json.loads((ROOT / "src/bg/team.json").read_text(encoding="utf8"))
 PUBS = json.loads((ROOT / "src/pubs.json").read_text(encoding="utf8"))
 MENU = [("index.html", "Начало"), ("projects.html", "Проекти"), ("news.html", "Новини"), ("weather.html", "Метеостанция"),
@@ -227,7 +230,8 @@ def render(path, layout):
         body = article(path, meta, body)
     if meta.get("kind") == "project":
         body = body.replace("{{facts}}", facts(meta)) + project_end(path)
-    for name, fn in (("projects", project_rows), ("people", people), ("team", team), ("charts", lambda _: charts(WEATHER, HISTORY))):
+    for name, fn in (("projects", project_rows), ("people", people), ("team", team), ("charts", lambda _: charts(WEATHER, HISTORY)),
+                     ("space", lambda _: space.home(SPACE)), ("space7", lambda _: space.page(SPACE))):
         body = re.sub(r"\{\{%s\}\}" % name, fn, body)
     body = re.sub(r"\{\{pubs (\w+)\}\}", pubs, body)
     body = re.sub(r"\{\{news (\w+)\}\}", news, body)
@@ -260,6 +264,7 @@ def main():
     urls = [SITE + p.name.replace("index.html", "") for p in sorted((ROOT / "src/bg").glob("*.html"))
             if not re.search(r"^(index: не|link: )", p.read_text(encoding="utf8"), re.M)]
     shutil.copy(ROOT / "data/history.json", DIST)
+    shutil.copy(ROOT / "data/space.json", DIST)
     (DIST / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf8")

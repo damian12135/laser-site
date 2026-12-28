@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "7,37 * * * *" # обновява данните от метеостанцията
+    - cron: "7,37 * * * *" # обновява метеостанцията и космическото време
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +26,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh api "repos/$GITHUB_REPOSITORY/pages" --silent && echo "on=true" >> "$GITHUB_OUTPUT" || echo "GitHub Pages е изключен"
       - run: python3 tools/weather.py
+      - run: python3 tools/space.py
       - run: python3 build.py
       - uses: actions/upload-pages-artifact@v3
         if: steps.pages.outputs.on == 'true'
