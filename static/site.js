@@ -21,7 +21,7 @@ function draw(){
   const boxes=bands.map(b=>[b.getBoundingClientRect(),b.classList.contains('dark')]);
   for(const a of links){
     const r=a.getBoundingClientRect(), y=r.top+r.height/2;
-    const b=boxes.find(([q])=>q.top<=y&&q.bottom>y);
+    const b=boxes.findLast(([q])=>q.top<=y&&q.bottom>y);
     a.classList.toggle('on-dark',!!b&&b[1]);
   }
 }
@@ -38,7 +38,7 @@ document.addEventListener('click',e=>{
   const to=a.hash&&document.querySelector(a.hash); if(!to)return;
   e.preventDefault();
   const far=Math.abs(to.getBoundingClientRect().top);
-  lenis.scrollTo(to,{offset:0,duration:Math.min(1.6,.8+far*.00014),easing:k=>k<.5?4*k*k*k:1-(2-2*k)**3/2,onComplete(){
+  lenis.scrollTo(to.id==='top'&&home?0:to,{offset:0,duration:Math.min(1.6,.8+far*.00014),easing:k=>k<.5?4*k*k*k:1-(2-2*k)**3/2,onComplete(){
     history.pushState(null,'',a.hash);to.tabIndex=-1;to.focus({preventScroll:true});
   }});
 });

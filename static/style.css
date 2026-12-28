@@ -173,7 +173,9 @@ header{gap:10px}header img{height:44px}.three .mid img{height:52px}header a{font
 #top{overflow:clip}
 .hero h1 b i{font-style:normal;display:inline-block}
 .hero h1 b>i{overflow:clip;overflow-clip-margin:.02em;vertical-align:top}
-.js .home #top>img{animation:settle 2.4s var(--ease) both;translate:0 calc(var(--s,0)*1px)}
+.js .home #top>img{animation:settle 2.4s var(--ease) both;}
+.js .home #top>img{transform:scale(var(--z,1))}
+.js .home .hero h1 b>i{translate:calc(var(--n,0vw)*-1) 0}.js .home .hero h1 b>i+i{translate:var(--n,0vw) 0}
 .js .home .hero h1 b>i>i{animation:rise 1.1s var(--ease) both .15s}.js .home .hero h1 b>i+i>i{animation-delay:.28s}
 .js .home .hero h1 span,.js .home .act,.js .home header,.js .sub .hero h1,.js .sub .hero p{animation:up .9s var(--ease) both .55s}
 .js .home .act{animation-delay:.7s}.js .home header{animation-delay:.3s}.js .sub .hero h1{animation-delay:.1s}.js .sub .hero p{animation-delay:.25s}
@@ -217,3 +219,20 @@ html:not(.js) .place{display:none}
 .draft{border:2px solid var(--gold);border-radius:8px;padding:16px 20px;font-weight:600;margin-bottom:32px}
 footer .low{margin-top:28px;padding-top:20px;border-top:1px solid #ffffff2e;font-size:15px;color:#c3d0e6}
 footer .low ul{display:flex;flex-wrap:wrap;gap:8px 28px;list-style:none;padding:0}footer .low a{display:inline-block;padding:4px 0;text-decoration:none}footer .low a:hover,footer .low a[aria-current]{color:#fff;text-decoration:underline;text-decoration-color:var(--gold)}
+
+/* начална страница: блоковете се движат със скрола (motion.js) */
+.home main{position:relative;z-index:1}.home main>.band{position:relative;overflow-x:clip}#projects,#weather,#team{background:#fff}
+.home footer{position:relative;z-index:1}
+.pin #projects{padding:0;height:calc(100vh + var(--travel,0px));height:calc(100svh + var(--travel,0px))}
+.pin #projects .in{--pad:16px;position:sticky;top:0;height:100vh;height:100svh;max-width:none;margin:0;padding:50px 0 0 calc(var(--pad) + var(--free,0px));display:flex;flex-direction:column;justify-content:center;overflow:clip}
+.pin .cards{display:flex;gap:28px;width:max-content;margin-top:clamp(20px,4vh,40px);will-change:transform}
+.pin .card{flex:none;width:min(86vw,calc((100svh - 330px)*1.5),600px);transform-origin:0 100%}
+.pin .card .ph img{aspect-ratio:1280/719}
+.bar{display:none}.pin .bar{display:block;height:4px;border-radius:2px;margin:clamp(20px,4vh,40px) var(--r) 0 0;max-width:1240px;background:linear-gradient(var(--gold),var(--gold)) 0/calc(var(--p,0)*100%) 100% no-repeat #dfe5ee}
+@media(min-width:1100px){.pin #projects .in{--pad:28px;margin-left:calc(var(--l) - 28px);padding-top:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}}
+.js .home .news li,.js .home .wx dl div,.js .home #lab dl div{position:relative;border-top-color:transparent}
+.js .home .news li::before,.js .home .wx dl div::before,.js .home #lab dl div::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:#b9c5d6;transform:scaleX(var(--line,1));transform-origin:0 0}
+.js .home #lab dl div::before{background:#2f4870}.js .home #lab{overflow-x:clip}
+.js .home .wx .t{transform-origin:0 60%;background:linear-gradient(0deg,var(--navy) var(--fill,100%),#cfd8e5 var(--fill,100%));-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.06em}
+.js .home .two .ph{margin:0}
+@media print{.js main *{transform:none!important;opacity:1!important;clip-path:none!important}.pin #projects,.pin #projects .in{height:auto;position:static}.pin .cards{display:grid;width:auto}.pin .card{width:auto}}

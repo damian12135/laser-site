@@ -12,7 +12,8 @@ for(const h of $$('.band h2')){
 for(const i of $$('.card>img,.pair>div>img,.two>img,.gal img,.full img')){
   const p=document.createElement('span');p.className='ph';i.before(p);p.append(i);
 }
-for(const e of $$('.card,.news li,.film>*,.pair>div,.wx>div,.wx dl>div,.note,.two>*,.all,.ppl>div,#contact .in>div,.txt>*:not(h2),.gal figure,.full figure,.sub .band .video'))
+const home=document.body.classList.contains('home');
+if(!home)for(const e of $$('.card,.news li,.film>*,.pair>div,.wx>div,.wx dl>div,.note,.two>*,.all,.ppl>div,#contact .in>div,.txt>*:not(h2),.gal figure,.full figure,.sub .band .video'))
   if(!e.parentElement.closest('.rv'))e.classList.add('rv');
 
 // Числата от метеостанцията се броят до стойността си
@@ -30,10 +31,10 @@ const seen=new IntersectionObserver(list=>{
   for(const n of list)if(n.isIntersecting){
     const e=n.target; seen.unobserve(e);
     e.style.setProperty('--i',i++); e.classList.add('in-view');
-    $$('.t,dd',e).filter(x=>x.closest('.wx')).forEach(count);
+    if(e.matches('.wx .t,.wx dd'))count(e);
   }
 },{rootMargin:'0px 0px -10% 0px'});
-$$('.mask,.rv').forEach(e=>seen.observe(e));
+$$('.mask,.rv,.wx .t,.wx dd').forEach(e=>seen.observe(e));
 
 // Надписът на бутона се превърта при посочване
 for(const b of $$('.btn')){
@@ -75,8 +76,12 @@ function layout(W,H){
 function frame(){
   const y=scrollY,H=innerHeight;
   if(glow&&y<=top_.offsetHeight){
-    top_.style.setProperty('--s',(y*.22).toFixed(1));
-    top_.style.setProperty('--o',clamp((y/top_.offsetHeight-.25)*2).toFixed(3));
+    // следващият блок се качва върху началния, а името се разделя
+    const k=y/top_.offsetHeight;
+    top_.style.transform=k?`translateY(${(y*.45).toFixed(1)}px)`:'';
+    top_.style.setProperty('--z',(1+k*.18).toFixed(4));
+    top_.style.setProperty('--n',(k*k*70).toFixed(2)+'vw');
+    top_.style.setProperty('--o',clamp((k-.3)*2.4).toFixed(3));
   }
   if(!scene)return;
   const r=scene.getBoundingClientRect(); if(r.top>H||r.bottom<0)return;
@@ -95,6 +100,123 @@ function frame(){
   stage.style.setProperty('--cap',clamp((k-.8)*5).toFixed(3));
   place.style.opacity=1-clamp(k*3);place.style.scale=1+k*.25;
 }
-let q=false;const ask=()=>{if(!q){q=true;requestAnimationFrame(()=>{q=false;frame()})}};
-addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);frame();
+
+// ---- Начална страница: всеки блок се движи със скрола ----
+// Всяко движение върви от 0 до 1, докато горният ръб на елемента минава от „from“ до „to“
+// (дял от височината на екрана). Мести се само с transform, opacity и clip-path.
+const moves=[];
+function move(sel,fn,{from=1,to=.62,step=0,by}={}){
+  $$(sel).forEach((el,i)=>moves.push({el,fn,i,from:from-i*step,to:to-i*step,by:by?el.closest(by):el,p:-1}));
+}
+const px=(v,k)=>(v*(1-k)).toFixed(1)+'px', seenAt=k=>clamp(k*1.7).toFixed(3);
+const slide=(x,y,r=0)=>(e,k)=>{e.style.transform=k<1?`translate(${px(x,k)},${px(y,k)}) rotate(${(r*(1-k)).toFixed(2)}deg)`:'';e.style.opacity=seenAt(k)};
+const root=document.documentElement, wide=matchMedia('(min-width:1100px)'), tall=matchMedia('(min-height:600px)');
+const proj=document.getElementById('projects'), inn=proj?.querySelector('.in'), track=proj?.querySelector('.cards'), cards=track?[...track.children]:[];
+let travel=0, bar;
+if(home){
+  bar=document.createElement('div');bar.className='bar';bar.setAttribute('aria-hidden','true');inn.append(bar);
+
+  // Новини: линията се изтегля, датата идва отляво, текстът отдясно
+  move('.news li',(e,k)=>{e.style.setProperty('--line',k.toFixed(3))},{to:.7});
+  move('.news .d',slide(-90,0),{to:.7,by:'li'});
+  move('.news li>div',slide(140,0),{to:.7,by:'li'});
+  // Филмът се отваря от малък прозорец до цял кадър
+  move('.film .video',(e,k)=>{
+    e.style.clipPath=k<1?`inset(${(26*(1-k)).toFixed(2)}% ${(34*(1-k)).toFixed(2)}% round ${(8+40*(1-k)).toFixed(0)}px)`:'';
+    const i=e.querySelector('img');if(i)i.style.scale=(1.35-.35*k).toFixed(3);
+  },{to:.4});
+  move('.film>div:last-child',slide(120,0),{from:.85,to:.4,by:'.film'});
+  // Двете събития се събират от двете страни
+  move('.pair>div:first-child',slide(-120,90,-5),{to:.5});
+  move('.pair>div:last-child',slide(120,170,5),{to:.45});
+
+  // Метеостанция: температурата се пълни отдолу нагоре, редовете влизат един след друг
+  move('.wx .t',(e,k)=>{e.style.setProperty('--fill',(k*100).toFixed(1)+'%');e.style.transform=k<1?`scale(${(.55+.45*k).toFixed(3)})`:''},{to:.35});
+  move('.wx .t+p',slide(0,50),{to:.75});
+  move('.wx dl>div',(e,k)=>{slide(220,0)(e,k);e.style.setProperty('--line',k.toFixed(3))},{to:.62});
+  move('.note',slide(0,50),{to:.85});
+
+  // Апаратура: тъмният блок влиза с наклонен ръб, снимката се открива като завеса
+  move('#lab',(e,k)=>{e.style.clipPath=k<1?`polygon(0 0,100% ${px(innerWidth*.16,k)},100% 100%,0 100%)`:''},{to:.3});
+  move('#lab .ph',(e,k)=>{e.style.clipPath=k<1?`inset(0 ${(100*(1-k)).toFixed(1)}% 0 0 round 8px)`:'';e.firstElementChild.style.scale=(1.4-.4*k).toFixed(3)},{from:.95,to:.4});
+  move('#lab .two>div>p',slide(0,70),{to:.72});
+  move('#lab dt',slide(-60,0),{to:.76,by:'dl>div'});
+  move('#lab dd',slide(130,0),{to:.76,by:'dl>div'});
+  move('#lab dl>div',(e,k)=>e.style.setProperty('--line',k.toFixed(3)),{to:.76});
+
+  // Екип: общата снимка се разтваря, портретите тръгват от средата към местата си
+  move('.all',(e,k)=>{e.style.clipPath=k<1?`inset(${(14*(1-k)).toFixed(1)}% ${(38*(1-k)).toFixed(1)}% round ${(8+150*(1-k)).toFixed(0)}px)`:''},{to:.35});
+  move('.ppl>div',(e,k)=>{
+    const mid=e.parentElement.offsetWidth/2-(e.offsetLeft-e.parentElement.offsetLeft)-e.offsetWidth/2;
+    e.style.transform=k<1?`translate(${px(mid,k)},${px(80,k)}) scale(${(.6+.4*k).toFixed(3)})`:'';e.style.opacity=clamp((k-.25)*2).toFixed(3);
+  },{to:.68});
+
+  // Контакти: златото се разлива от долния край
+  move('#contact',(e,k)=>{e.style.clipPath=k<1?`circle(${(8+112*k).toFixed(1)}% at 50% 100%)`:''},{to:.42});
+  move('#contact .in>div',(e,k,i)=>slide(0,90+60*i)(e,k),{from:.95,to:.6});
+
+  // Клавиатура: блокът, до който се стига с Tab, се довежда докрай на екрана
+  document.addEventListener('focusin',e=>{
+    if(!e.target.matches('a,button')||!e.target.matches(':focus-visible'))return;
+    const c=cards.findIndex(x=>x.contains(e.target));
+    if(c>=0&&travel)return lenis.scrollTo(topOf(proj)+Math.min(travel,Math.max(0,cards[c].offsetLeft-cards[0].offsetLeft)),{duration:.6});
+    // първо браузърът скролва сам, после довършваме до мястото, където блокът е разкрит
+    if(e.target.closest('main'))setTimeout(()=>{
+      if(document.activeElement===e.target&&e.target.getBoundingClientRect().bottom>innerHeight*.4)lenis.scrollTo(topOf(e.target)-innerHeight*.3,{duration:.5});
+    },80);
+  });
+}
+const topOf=e=>{let y=0;for(;e;e=e.offsetParent)y+=e.offsetTop;return y};
+function measure(){
+  if(!home)return;
+  // Проектите се движат настрани, ако екранът е достатъчно висок; иначе остават в решетка
+  root.classList.toggle('pin',tall.matches);
+  travel=0;
+  if(tall.matches){
+    const l=parseFloat(getComputedStyle(root).getPropertyValue('--l'))||16;
+    const free=wide.matches?Math.max(0,(root.clientWidth-236-48-1240)/2):0;
+    inn.style.setProperty('--free',free+'px');
+    const last=cards.at(-1);
+    travel=Math.max(0,last.offsetLeft+last.offsetWidth+(wide.matches?48:16)-inn.clientWidth);
+    proj.style.setProperty('--travel',travel+'px');
+  }else for(const c of cards)c.style.transform=c.style.opacity='';
+  const H=innerHeight,max=root.scrollHeight-H;
+  for(const m of moves){
+    const t=topOf(m.by);
+    m.b=Math.min(t-H*m.to,max-8);m.a=Math.min(t-H*m.from,m.b-H*.18);m.p=-1;
+  }
+  if(!tall.matches)track.style.transform='';
+}
+function flow(){
+  if(!home)return;
+  const y=scrollY;
+  if(travel){
+    const r=proj.getBoundingClientRect(),H=innerHeight,W=inn.clientWidth;
+    if(r.top<H&&r.bottom>0){
+      const x=clamp(-r.top,0,travel),enter=clamp((H-r.top)/(H*.75));
+      track.style.transform=`translateX(${-x.toFixed(1)}px)`;bar.style.setProperty('--p',(x/travel).toFixed(4));
+      for(const c of cards){
+        const k=ease(clamp((W-(c.offsetLeft-x))/(W*.42)))*ease(enter);
+        c.style.transform=k<1?`translateY(${px(130,k)}) rotate(${(5*(1-k)).toFixed(2)}deg) scale(${(.86+.14*k).toFixed(3)})`:'';
+      }
+    }
+  }
+  for(const m of moves){
+    const p=clamp((y-m.a)/(m.b-m.a)); if(p===m.p)continue;
+    m.p=p;m.fn(m.el,p===1?1:1-(1-p)**2,m.i);
+  }
+}
+measure();
+let q=false;const ask=()=>{if(!q){q=true;requestAnimationFrame(()=>{q=false;frame();flow()})}};
+const again=()=>{measure();ask()};
+addEventListener('scroll',ask,{passive:true});addEventListener('resize',again);addEventListener('load',again);
+new ResizeObserver(again).observe(document.querySelector('main'));
+frame();flow();
+// Височината се сменя от проектите, затова адрес с #секция се намества наново
+if(home&&location.hash.length>1){
+  const s=document.getElementById(location.hash.slice(1)); let touched=false;
+  for(const t of ['wheel','touchstart','keydown','pointerdown'])addEventListener(t,()=>touched=true,{once:true,passive:true});
+  const settle=()=>{if(s&&!touched)s.scrollIntoView({behavior:'instant'})};
+  addEventListener('load',()=>{settle();setTimeout(settle,120);setTimeout(settle,400)});
+}
 }
