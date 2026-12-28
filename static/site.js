@@ -1,7 +1,7 @@
 {
 // Карта на секциите: подчертава текущата и сменя цвета си според фона под нея
 const map=document.getElementById('map'), links=[...map.querySelectorAll('a')];
-const bands=[...document.querySelectorAll('.band,#top,footer')];
+const bands=[...document.querySelectorAll('.band,#top,.scene,footer')];
 const home=document.body.classList.contains('home');
 const secs=home?links.map(a=>document.querySelector(a.hash)):[];
 let cur=-1, busy=false;
@@ -28,27 +28,19 @@ function draw(){
 const ask=()=>{if(!busy){busy=true;requestAnimationFrame(draw)}};
 addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);addEventListener('load',ask);draw();
 
-// Плавен скрол до секцията при клик. Прави се тук, а не с CSS, защото браузърът
-// изключва CSS варианта, когато в Windows са спрени анимациите.
-let run=0;
-const stop=()=>{run++};
-for(const t of ['wheel','touchstart','keydown'])addEventListener(t,stop,{passive:true});
+// Плавен скрол с колелцето и при клик (библиотеката Lenis, както на endurosat.com).
+// respectReducedMotion:false, защото иначе спира, когато в Windows са изключени анимациите.
+const lenis=new Lenis({autoRaf:true,lerp:.09,respectReducedMotion:false});
+window.lenis=lenis;
 document.addEventListener('click',e=>{
   const a=e.target.closest('a[href^="#"]');
   if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;
   const to=document.querySelector(a.hash); if(!to)return;
   e.preventDefault();
-  const pad=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
-  const goal=()=>Math.max(0,Math.min(to.getBoundingClientRect().top+scrollY-pad,document.documentElement.scrollHeight-innerHeight));
-  const from=scrollY, ms=Math.min(1300,600+Math.abs(goal()-from)*.12), me=++run; let t0;
-  requestAnimationFrame(function step(t){
-    if(me!==run)return;
-    t0??=t; const k=Math.min(1,(t-t0)/ms), q=k<.5?4*k*k*k:1-(2-2*k)**3/2;
-    scrollTo({top:from+(goal()-from)*q,behavior:'instant'});
-    if(k<1)return requestAnimationFrame(step);
-    history.pushState(null,'',a.hash);
-    to.tabIndex=-1;to.focus({preventScroll:true});
-  });
+  const far=Math.abs(to.getBoundingClientRect().top);
+  lenis.scrollTo(to,{offset:0,duration:Math.min(1.6,.8+far*.00014),easing:k=>k<.5?4*k*k*k:1-(2-2*k)**3/2,onComplete(){
+    history.pushState(null,'',a.hash);to.tabIndex=-1;to.focus({preventScroll:true});
+  }});
 });
 
 // Прозорче, което следва курсора: слага се с data-tip="текст" на връзката
