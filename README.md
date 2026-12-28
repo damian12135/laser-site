@@ -1,2 +1,29 @@
-# laser-site
-Website of LASER (Land and Space Radio), a research group at the Technical University of Sofia working on radio astronomy, space weather and polar research.
+# Сайт на LASER Lab
+
+Сайтът на лабораторията за земно и космическо радио в Техническия университет – София.
+
+## Преглед на компютъра
+
+```
+python3 tools/weather.py   # тегли последните данни от метеостанцията
+python3 build.py           # сглобява сайта в dist/
+```
+
+После отвори `dist/index.html`.
+
+## Какво къде се сменя
+
+| Искам да сменя | Файл |
+|---|---|
+| Логото | `static/logo.svg` (и иконата в таба: `static/favicon.svg`) |
+| Логото на ФТК | сложи `static/img/ftk.png` и виж бележката в началото на `src/bg/index.html` |
+| Новините, екипа, апаратурата, контактите | `src/bg/index.html` |
+| Страница на проект | `src/bg/<проект>.html` |
+| Цветовете и подредбата | `static/style.css` |
+| Менюто и долната част на всяка страница | `src/layout.html` |
+
+Снимките са в `static/img/`. Командите за снимка с надпис и за вградено видео са описани в началото на `build.py`.
+
+## Езици
+
+Сега сайтът е само на български (`src/bg/`). Предстоят английски и руски.
