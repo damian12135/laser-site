@@ -189,7 +189,7 @@ def project_end(path):
 
 
 def redirect(link):
-    """Старият адрес на новина, която вече е част от страницата на проекта."""
+    """Старият адрес на страница, чието съдържание е преместено другаде."""
     return (f'<!DOCTYPE html>\n<html lang="bg"><head><meta charset="utf-8"><title>LASER Lab</title><meta name="robots" content="noindex">'
             f'<link rel="canonical" href="{SITE}{link.split("#")[0]}"><meta http-equiv="refresh" content="0;url={link}"></head>'
             f'<body><a href="{link}">Страницата е преместена</a></body></html>\n')
