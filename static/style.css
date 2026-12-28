@@ -1,9 +1,9 @@
 /* Смяна на логото: подмени само файла logo.svg (и favicon.svg) */
 :root{color-scheme:light;--navy:#0E2240;--deep:#081731;--soft:#46597a;--gold:#E0B04A;--l:max(5vw,16px);--r:max(5vw,16px)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
 body{margin:0;background:#fff;color:var(--navy);font:17px/1.6 "Sofia Sans",Arial,sans-serif;overflow-x:clip}
 a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--gold);text-decoration-thickness:2px}
+[tabindex="-1"]:focus{outline:0!important}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 h1,h2,h3,p,ul,figure{margin:0;padding:0}
 h2{font-size:clamp(32px,4vw,48px);line-height:1.05;font-weight:800;letter-spacing:-.015em}
@@ -161,4 +161,3 @@ header{gap:10px}header img{height:44px}.three .mid img{height:52px}header a{font
 .film,.pair,.two,.wx,#contact .in,.gal.wide{grid-template-columns:minmax(0,1fr)}.news li{grid-template-columns:minmax(0,1fr)}.all{aspect-ratio:16/10}
 .ppl{grid-template-columns:repeat(2,minmax(0,1fr))}.ppl img{width:96px;height:96px}.txt p{font-size:18px}}
 @media(max-width:480px){.gal{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
