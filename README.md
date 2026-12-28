@@ -16,7 +16,7 @@ python3 build.py           # сглобява сайта в dist/
 | Искам да сменя | Файл |
 |---|---|
 | Логото | `static/logo.svg`, вариантът без фон за началния екран `static/logo-open.svg` и иконата в таба `static/favicon.svg` |
-| Логото на ФТК | сложи `static/img/ftk.png` и виж бележката в началото на `src/bg/index.html` |
+| Логото на ФТК | `static/img/ftk.svg` |
 | Новините, екипа, апаратурата, контактите | `src/bg/index.html` |
 | Страница на проект | `src/bg/<проект>.html` |
 | Цветовете и подредбата | `static/style.css` |

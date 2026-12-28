@@ -47,8 +47,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 @media(min-width:1100px){header{padding-left:32px}}
 header a{display:flex;align-items:center;gap:14px;min-height:56px;text-decoration:none;font-weight:700;line-height:1.2;font-size:18px}
 header a:hover{text-decoration:underline}
-header img{height:64px;width:auto}header b,header img{flex:none}
-header a+a{text-align:right;flex:none}header b{font-size:40px;line-height:1;font-weight:800;letter-spacing:-.01em}
+header img{height:64px;width:auto}header img{flex:none}
+header a+a{text-align:right;flex:none}header img[src$="ftk.svg"]{height:58px}
 .hero{margin-top:auto;padding-top:40px;padding-bottom:clamp(32px,5vw,64px)}
 .act{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .btn{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:6px;font-weight:700;text-decoration:none;background:var(--gold);color:var(--navy)}
@@ -156,7 +156,7 @@ figcaption{margin-top:10px;font-size:16px;line-height:1.4;color:var(--soft)}
 @media(max-width:1200px){.ppl{grid-template-columns:repeat(3,minmax(0,1fr))}.wx{gap:32px 44px}}
 @media(max-width:900px){.card,.card.w{grid-column:span 3}.card:last-child{grid-column:1/-1}.card:last-child img{aspect-ratio:21/9}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){
-header{gap:10px}header img{height:44px}header a{font-size:13px;gap:8px}header b{font-size:26px}.sub header img[src^=logo]{height:42px}
+header{gap:10px}header img{height:44px}header a{font-size:13px;gap:8px}header img[src$="ftk.svg"]{height:40px}.sub header img[src^=logo]{height:42px}
 .card,.card.w,.card:last-child{grid-column:1/-1}.card:last-child img{aspect-ratio:16/10}.cards{gap:36px}
 .film,.pair,.two,.wx,#contact .in,.gal.wide{grid-template-columns:minmax(0,1fr)}.news li{grid-template-columns:minmax(0,1fr)}.all{aspect-ratio:16/10}
 .ppl{grid-template-columns:repeat(2,minmax(0,1fr))}.ppl img{width:96px;height:96px}.txt p{font-size:18px}}
