@@ -48,20 +48,22 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 header a{display:flex;align-items:center;gap:14px;min-height:56px;text-decoration:none;font-weight:700;line-height:1.2;font-size:18px}
 header a:hover{text-decoration:underline}
 header img{height:64px;width:auto}header img{flex:none}
-header a+a{text-align:right;flex:none}header img[src$="ftk.svg"]{height:58px}
+header a:last-child{text-align:right}
+/* ТУ, логото на лабораторията в средата, ФТК */
+.three{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.three a:first-child{justify-self:start}.three a:last-child{justify-self:end}.three .mid img{height:76px}
+header img[src$="ftk.svg"]{height:58px}
 .hero{margin-top:auto;padding-top:40px;padding-bottom:clamp(32px,5vw,64px)}
-/* тъмната основа държи изрязаните букви четими върху снимката; махни я, ако новото лого е плътно */
-.hero h1 img{width:min(100%,1020px);height:auto;background:linear-gradient(90deg,transparent 8%,var(--navy) 8%)}
+.hero h1 b{display:block;font-size:clamp(60px,18vw,150px);line-height:.86;letter-spacing:-.02em;white-space:nowrap}
 .hero h1 span{display:block;font-size:clamp(26px,3.1vw,46px);line-height:1.1;margin-top:.7em;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
 .act{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .btn{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:6px;font-weight:700;text-decoration:none;background:var(--gold);color:var(--navy)}
 .btn:hover{background:#efc566}.btn.b{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}.btn.b:hover{background:#fff;color:var(--navy)}
 
 /* началната страница е центрирана спрямо целия екран */
-.home .hero{text-align:center}.home .hero h1 img{margin:auto}.home .act{justify-content:center}
+.home .hero{text-align:center}.home .act{justify-content:center}
 @media(min-width:1100px){.home .hero{padding-right:var(--l)}
-/* линията вляво на лого 12 измества табелата; махни реда при друго лого */
-.home .hero h1 img{transform:translateX(-4%)}}
+.hero h1 b{font-size:clamp(130px,13vw,230px)}}
 
 /* проекти */
 .cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:48px 28px;margin-top:40px}
@@ -144,9 +146,9 @@ figcaption{margin-top:10px;font-size:16px;line-height:1.4;color:var(--soft)}
 .links{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:24px}.links a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 
 @media(max-width:1200px){.ppl{grid-template-columns:repeat(3,minmax(0,1fr))}.wx{gap:32px 44px}}
-@media(max-width:900px){.card,.card.w{grid-column:span 3}.card:last-child{grid-column:1/-1}.card:last-child img{aspect-ratio:21/9}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.three span{display:none}.card,.card.w{grid-column:span 3}.card:last-child{grid-column:1/-1}.card:last-child img{aspect-ratio:21/9}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){
-header{gap:10px}header img{height:44px}header a{font-size:13px;gap:8px}header img[src$="ftk.svg"]{height:40px}.sub header img[src^=logo]{height:42px}
+header{gap:10px}header img{height:44px}.three .mid img{height:52px}header a{font-size:13px;gap:8px}header img[src$="ftk.svg"]{height:40px}.sub header img[src^=logo]{height:42px}
 .card,.card.w,.card:last-child{grid-column:1/-1}.card:last-child img{aspect-ratio:16/10}.cards{gap:36px}
 .film,.pair,.two,.wx,#contact .in,.gal.wide{grid-template-columns:minmax(0,1fr)}.news li{grid-template-columns:minmax(0,1fr)}.all{aspect-ratio:16/10}
 .ppl{grid-template-columns:repeat(2,minmax(0,1fr))}.ppl img{width:96px;height:96px}.txt p{font-size:18px}}
