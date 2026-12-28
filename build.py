@@ -57,6 +57,30 @@ def weather(m):
     return str(v)
 
 
+def sharp(page):
+    """Към всяка снимка с по-голям вариант в img/l/ добавя srcset, за да е остра и на големи екрани."""
+    def one(m):
+        tag, name = m[0], m[1]
+        big = ROOT / f"static/img/l/{name}.webp"
+        if not big.exists():
+            return tag
+        w, wide = width(ROOT / f"static/img/{name}.jpg"), width(big)
+        size = "(max-width:700px) 100vw, 60vw" if "loading" in tag else "100vw"
+        return tag.replace("<img ", f'<img srcset="img/{name}.jpg {w}w, img/l/{name}.webp {wide}w" sizes="{size}" ', 1)
+    return re.sub(r'<img [^>]*?src="img/([\w-]+)\.jpg"[^>]*>', one, page)
+
+
+def width(path):
+    """Ширината на JPEG или WebP (VP8) от първите байтове на файла."""
+    b = path.read_bytes()
+    if b[:4] == b"RIFF":
+        return int.from_bytes(b[26:28], "little") & 0x3FFF
+    i = 2
+    while not 0xC0 <= b[i + 1] <= 0xC2:
+        i += 2 + int.from_bytes(b[i + 2:i + 4], "big")
+    return int.from_bytes(b[i + 7:i + 9], "big")
+
+
 def split(path):
     head, body = path.read_text(encoding="utf8").split("\n\n", 1)
     return dict((line + " ").split(": ", 1) for line in head.splitlines()), body
@@ -250,7 +274,7 @@ def render(path, layout):
     if meta.get("kind") == "legal":
         out = out.replace(f'<li><a href="{path.name}"', f'<li><a aria-current="page" href="{path.name}"')
     top, rest = body.split("<!--nav-->") if "<!--nav-->" in body else ("", body)
-    return out.replace("{{top}}", top).replace("{{body}}", rest)
+    return sharp(out.replace("{{top}}", top).replace("{{body}}", rest))
 
 
 def main():

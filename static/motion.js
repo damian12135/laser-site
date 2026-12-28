@@ -13,8 +13,18 @@ for(const i of $$('.card>img,.row>img,.pair>div>img,.two>img,.gal img,.full img'
   const p=document.createElement('span');p.className='ph';i.before(p);p.append(i);
 }
 const home=document.body.classList.contains('home');
-if(!home)for(const e of $$('.card,.row,.who>*,.chart,.why>div,.reach>div,.facts>div,.posts .item,.near a,.news li,.film>*,.pair>div,.wx>div,.wx dl>div,.note,.two>*,.all,.ppl>div,#contact .in>div,.txt>*:not(h2),.gal figure,.full figure,.sub .band .video'))
+if(!home)for(const e of $$('.card,.row,.who>*,.chart,.reach>div,.facts>div,.posts .item,.near a,.news li,.film>*,.pair>div,.wx>div,.wx dl>div,.note,.two>*,.all,.ppl>div,#contact .in>div,.txt>*:not(h2),.gal figure,.full figure,.sub .band .video'))
   if(!e.parentElement.closest('.rv'))e.classList.add('rv');
+
+// Светлината по ръбовете следва курсора
+for(const e of $$('.way'))e.classList.add('edge');
+document.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse')return;
+  for(const x of $$('.ph,.edge')){
+    const r=x.getBoundingClientRect(); if(r.bottom<-200||r.top>innerHeight+200)continue;
+    x.style.setProperty('--ex',(e.clientX-r.left).toFixed(0)+'px');x.style.setProperty('--ey',(e.clientY-r.top).toFixed(0)+'px');
+  }
+},{passive:true});
 
 // Числата от метеостанцията се броят до стойността си
 function count(e){
@@ -91,7 +101,7 @@ function frame(){
     const [x,t,w,h]=L[i],s=f.style;
     if(i===0){
       const cw=mix(W,w,k),ch=mix(SH,h,k);
-      s.width=cw+'px';s.height=ch+'px';s.transform=`translate(${mix(0,x,k)}px,${mix(0,t,k)}px)`;s.borderRadius=8*k+'px';
+      s.width=cw+'px';s.height=ch+'px';s.transform=`translate(${mix(0,x,k)}px,${mix(0,t,k)}px)`;s.borderRadius=2*k+'px';
     }else{
       const side=x+w/2<L[0][0]+L[0][2]/2?-1:1,far=(1-k)*(1+(i%2)*.35);
       s.width=w+'px';s.height=h+'px';s.transform=`translate(${x+side*far*W*.6}px,${t+(i<3?-1:1)*far*SH*.25}px)`;
@@ -117,14 +127,6 @@ let travel=0, bar;
 if(home){
   bar=document.createElement('div');bar.className='bar';bar.setAttribute('aria-hidden','true');inn.append(bar);
 
-  // Кои сме ние: думите светват една след друга, докато четеш
-  for(const p of $$('#about .say')){
-    const words=p.textContent.split(' ');
-    p.replaceChildren(...words.flatMap((w,i)=>{const s=document.createElement('span');s.textContent=w;return i?[' ',s]:[s]}));
-  }
-  move('#about .say',(e,k)=>{const n=e.children.length;[...e.children].forEach((s,i)=>s.style.opacity=(.16+.84*clamp(k*n*1.15-i,0,1)).toFixed(2))},{from:.8,to:.2});
-  move('.why>div',(e,k,i)=>slide(i%2?120:-120,40)(e,k),{to:.66});
-
   // Космическо време: числото расте, стълбчетата се вдигат едно след друго
   move('.kp .t',(e,k)=>{e.style.transform=k<1?`scale(${(.55+.45*k).toFixed(3)})`:''},{to:.4});
   move('.kp .say',slide(0,50),{to:.75});
@@ -138,12 +140,12 @@ if(home){
 
   // Новини: линията се изтегля, снимката идва отляво, текстът отдясно
   move('.news li',(e,k)=>{e.style.setProperty('--line',k.toFixed(3))},{to:.62});
-  move('.news li>img',(e,k)=>{slide(-160,0,-4)(e,k);e.style.clipPath=k<1?`inset(0 ${(60*(1-k)).toFixed(1)}% 0 0 round 8px)`:''},{to:.58,by:'li'});
+  move('.news li>img',(e,k)=>{slide(-160,0,-4)(e,k);e.style.clipPath=k<1?`inset(0 ${(60*(1-k)).toFixed(1)}% 0 0 round 2px)`:''},{to:.58,by:'li'});
   move('.news li>div',slide(140,0),{to:.62,by:'li'});
   move('.more',slide(0,60),{to:.8});
   // Филмът се отваря от малък прозорец до цял кадър
   move('.film .video',(e,k)=>{
-    e.style.clipPath=k<1?`inset(${(26*(1-k)).toFixed(2)}% ${(34*(1-k)).toFixed(2)}% round ${(8+40*(1-k)).toFixed(0)}px)`:'';
+    e.style.clipPath=k<1?`inset(${(26*(1-k)).toFixed(2)}% ${(34*(1-k)).toFixed(2)}% round 2px)`:'';
     const i=e.querySelector('img');if(i)i.style.scale=(1.35-.35*k).toFixed(3);
   },{to:.4});
   move('.film>div:last-child',slide(120,0),{from:.85,to:.4,by:'.film'});
@@ -153,23 +155,22 @@ if(home){
   move('.wx dl>div',(e,k)=>{slide(220,0)(e,k);e.style.setProperty('--line',k.toFixed(3))},{to:.62});
   move('.note',slide(0,50),{to:.85});
 
-  // Апаратура: тъмният блок влиза с наклонен ръб, снимката се открива като завеса
-  move('#lab',(e,k)=>{e.style.clipPath=k<1?`polygon(0 0,100% ${px(innerWidth*.16,k)},100% 100%,0 100%)`:''},{to:.3});
-  move('#lab .ph',(e,k)=>{e.style.clipPath=k<1?`inset(0 ${(100*(1-k)).toFixed(1)}% 0 0 round 8px)`:'';e.firstElementChild.style.scale=(1.4-.4*k).toFixed(3)},{from:.95,to:.4});
+  // Апаратура: снимката се открива като завеса
+  move('#lab .ph',(e,k)=>{e.style.clipPath=k<1?`inset(0 ${(100*(1-k)).toFixed(1)}% 0 0 round 2px)`:'';e.firstElementChild.style.scale=(1.4-.4*k).toFixed(3)},{from:.95,to:.4});
   move('#lab .two>div>p',slide(0,70),{to:.72});
   move('#lab dt',slide(-60,0),{to:.76,by:'dl>div'});
   move('#lab dd',slide(130,0),{to:.76,by:'dl>div'});
   move('#lab dl>div',(e,k)=>e.style.setProperty('--line',k.toFixed(3)),{to:.76});
 
   // Екип: общата снимка се разтваря, портретите тръгват от средата към местата си
-  move('.all',(e,k)=>{e.style.clipPath=k<1?`inset(${(14*(1-k)).toFixed(1)}% ${(38*(1-k)).toFixed(1)}% round ${(8+150*(1-k)).toFixed(0)}px)`:''},{to:.35});
+  move('.all',(e,k)=>{e.style.clipPath=k<1?`inset(${(14*(1-k)).toFixed(1)}% ${(38*(1-k)).toFixed(1)}% round 2px)`:''},{to:.35});
   move('.ppl>div',(e,k)=>{
     const mid=e.parentElement.offsetWidth/2-(e.offsetLeft-e.parentElement.offsetLeft)-e.offsetWidth/2;
     e.style.transform=k<1?`translate(${px(mid,k)},${px(80,k)}) scale(${(.6+.4*k).toFixed(3)})`:'';e.style.opacity=clamp((k-.25)*2).toFixed(3);
   },{to:.68});
 
-  // Контакти: златото се разлива от долния край
-  move('#contact',(e,k)=>{e.style.clipPath=k<1?`circle(${(8+112*k).toFixed(1)}% at 50% 100%)`:''},{to:.42});
+  // Контакти: златната линия се изтегля
+  move('#contact .in',(e,k)=>e.style.setProperty('--line2',k.toFixed(3)),{to:.5});
   move('#contact .in>div',(e,k,i)=>slide(0,90+60*i)(e,k),{from:.95,to:.6});
 
   // Клавиатура: блокът, до който се стига с Tab, се довежда докрай на екрана
