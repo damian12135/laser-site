@@ -1,4 +1,4 @@
-/* Смяна на логото: подмени logo.svg, logo-open.svg (без фон, за началния екран) и favicon.svg */
+/* Смяна на логото: подмени само файла logo.svg (и favicon.svg) */
 :root{color-scheme:light;--navy:#0E2240;--deep:#081731;--soft:#46597a;--gold:#E0B04A;--l:max(5vw,16px);--r:max(5vw,16px)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
@@ -50,28 +50,18 @@ header a:hover{text-decoration:underline}
 header img{height:64px;width:auto}header img{flex:none}
 header a+a{text-align:right;flex:none}header img[src$="ftk.svg"]{height:58px}
 .hero{margin-top:auto;padding-top:40px;padding-bottom:clamp(32px,5vw,64px)}
+/* тъмната основа държи изрязаните букви четими върху снимката; махни я, ако новото лого е плътно */
+.hero h1 img{width:min(100%,1020px);height:auto;background:linear-gradient(90deg,transparent 8%,var(--navy) 8%)}
+.hero h1 span{display:block;font-size:clamp(26px,3.1vw,46px);line-height:1.1;margin-top:.7em;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
 .act{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .btn{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:6px;font-weight:700;text-decoration:none;background:var(--gold);color:var(--navy)}
-.btn:hover{background:#efc566}
+.btn:hover{background:#efc566}.btn.b{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}.btn.b:hover{background:#fff;color:var(--navy)}
 
-/* начална страница: центрирана спрямо целия екран */
-.home #top{min-height:min(920px,100svh)}
-.home #top>img{object-position:50% 100%}
-.home #top::before{background:linear-gradient(180deg,#081731a6 0,#08173100 18%,#08173166 34%,#081731cc 58%,#081731f2 100%)}
-.home .hero{text-align:center;padding-bottom:clamp(28px,4vw,44px)}
-.home .hero h1 img{width:min(100%,620px);height:auto;margin:auto}
-.say{font-size:clamp(28px,3vw,48px);line-height:1.1;font-weight:800;letter-spacing:-.015em;margin-top:.6em;text-wrap:balance}
-.home .hero .sub{font-size:clamp(17px,1.5vw,21px);margin-top:10px;color:#dfe7f4;text-wrap:balance}
-.home .act{justify-content:center;align-items:center;gap:8px 28px}
-.more{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
-.facts{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 max(5vw,16px);border-top:1px solid #ffffff59;text-align:center}
-.facts li+li{border-left:1px solid #ffffff33}
-.facts a{display:block;padding:18px 8px 22px;font-size:16px;line-height:1.35;color:#dfe7f4;text-decoration:none}
-.facts b{display:block;font-size:clamp(21px,2vw,28px);line-height:1.2;color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
-.facts a:hover b{color:var(--gold)}
+/* началната страница е центрирана спрямо целия екран */
+.home .hero{text-align:center}.home .hero h1 img{margin:auto}.home .act{justify-content:center}
 @media(min-width:1100px){.home .hero{padding-right:var(--l)}
-.home #top::before{background:linear-gradient(90deg,#081731cc 0,#08173180 14%,#08173100 28%),radial-gradient(ellipse 46% 26% at 50% 47%,#081731a6 30%,#08173100 100%),linear-gradient(180deg,#08173199 0,#08173100 22%,#0817311a 34%,#081731b8 58%,#081731f2 100%)}.facts{margin:0 var(--l)}}
-@media(max-width:700px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts li:nth-child(3){border-left:0}.facts li:nth-child(n+3){border-top:1px solid #ffffff33}.facts a{padding:12px 6px}}
+/* линията вляво на лого 12 измества табелата; махни реда при друго лого */
+.home .hero h1 img{transform:translateX(-4%)}}
 
 /* проекти */
 .cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:48px 28px;margin-top:40px}
