@@ -2,16 +2,17 @@
 <html lang="bg">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+{{base}}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{title}}</title>
 <meta name="claude:search" content="{{desc}}">
 <meta name="description" content="{{desc}}">
 <script>document.documentElement.classList.add('js')</script>
-<link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700;800&display=swap">
+{{seo}}<link rel="icon" href="favicon.svg">
+<link rel="preload" href="fonts/sofia-sans-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="{{kind}}">
+<a class="skip" href="{{main}}">Към съдържанието</a>
 {{top}}
 <nav id="map" aria-label="Секции"><ul>
 <li><a href="{{home}}#top">Начало</a></li>
@@ -22,10 +23,15 @@
 <li><a href="{{home}}#team">Екип</a></li>
 <li><a href="{{home}}#contact">Контакти</a></li>
 </ul></nav>
-<main>
+<main id="main">
 {{body}}
 </main>
-<footer class="dark"><div class="in"><a href="index.html"><img src="logo.svg" alt="LASER Lab, начална страница" width="177" height="46"></a><p>Лаборатория за земно и космическо радио<br>Технически университет – София</p></div></footer>
+<footer class="dark"><div class="in"><a href="index.html"><img src="logo.svg" alt="LASER Lab, начална страница" width="177" height="46"></a><p>Лаборатория за земно и космическо радио<br>Технически университет – София</p></div>
+<div class="in low"><span>© {{year}} LASER Lab. Всички права запазени.</span><ul>
+<li><a href="privacy.html">Поверителност</a></li>
+<li><a href="terms.html">Условия за ползване</a></li>
+<li><a href="accessibility.html">Достъпност</a></li>
+</ul></div></footer>
 <script src="lenis.min.js"></script>
 <script src="site.js"></script>
 <script src="motion.js"></script>

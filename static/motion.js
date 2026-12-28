@@ -91,7 +91,7 @@ function frame(){
       s.width=w+'px';s.height=h+'px';s.transform=`translate(${x+side*far*W*.6}px,${t+(i<3?-1:1)*far*SH*.25}px)`;
     }
   });
-  stage.style.setProperty('--dim',(.5*(1-clamp(k*2.2))).toFixed(3));
+  stage.style.setProperty('--dim',(.62*(1-clamp(k*2.2))).toFixed(3));
   stage.style.setProperty('--cap',clamp((k-.8)*5).toFixed(3));
   place.style.opacity=1-clamp(k*3);place.style.scale=1+k*.25;
 }

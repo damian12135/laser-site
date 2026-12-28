@@ -17,7 +17,7 @@ function draw(){
     const y=innerHeight*.4, end=scrollY+innerHeight>=document.documentElement.scrollHeight-4;
     let i=0; secs.forEach((s,k)=>{if(s.getBoundingClientRect().top<=y)i=k});
     mark(end&&scrollY>0?secs.length-1:i);
-  }else mark(1);
+  }else if(!document.body.classList.contains('legal'))mark(1);
   const boxes=bands.map(b=>[b.getBoundingClientRect(),b.classList.contains('dark')]);
   for(const a of links){
     const r=a.getBoundingClientRect(), y=r.top+r.height/2;
@@ -35,7 +35,7 @@ window.lenis=lenis;
 document.addEventListener('click',e=>{
   const a=e.target.closest('a[href^="#"]');
   if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;
-  const to=document.querySelector(a.hash); if(!to)return;
+  const to=a.hash&&document.querySelector(a.hash); if(!to)return;
   e.preventDefault();
   const far=Math.abs(to.getBoundingClientRect().top);
   lenis.scrollTo(to,{offset:0,duration:Math.min(1.6,.8+far*.00014),easing:k=>k<.5?4*k*k*k:1-(2-2*k)**3/2,onComplete(){
