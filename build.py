@@ -132,22 +132,23 @@ def people(_):
 
 
 def team(_):
-    out = ""
+    """Ръководителят (с „mail“ в team.json) е с контакти и публикации, другите с име, титла и ORCID."""
+    out, rest = "", ""
     for p in TEAM:
-        c = []
-        if p["mail"]:
-            c.append(f'<div><dt>Имейл</dt><dd><a href="mailto:{p["mail"]}">{p["mail"]}</a></dd></div>')
-        if p["phone"]:
-            tel = "+359" + re.sub(r"\D", "", p["phone"])[1:]
-            c.append(f'<div><dt>Телефон</dt><dd><a href="tel:{tel}">{p["phone"]}</a></dd></div>')
-        if p["room"]:
-            c.append(f'<div><dt>Кабинет</dt><dd>{p["room"]}</dd></div>')
-        c.append(f'<div><dt>ORCID</dt><dd><a href="https://orcid.org/{p["orcid"]}">{p["orcid"]}</a></dd></div>')
+        orcid = f'<a href="https://orcid.org/{p["orcid"]}" aria-label="ORCID на {p["name"]}, {p["orcid"]}">{p["orcid"]}</a>'
+        if not p.get("mail"):
+            rest += (f'<div id="{p["id"]}"><img src="img/{p["id"]}.jpg" alt="" loading="lazy"><h2>{p["name"]}</h2>'
+                     f'<p class="soft">{p["title"]}</p><p class="orcid">ORCID {orcid}</p></div>\n')
+            continue
+        tel = "+359" + re.sub(r"\D", "", p["phone"])[1:]
+        rows = [("Имейл", f'<a href="mailto:{p["mail"]}">{p["mail"]}</a>'), ("Телефон", f'<a href="tel:{tel}">{p["phone"]}</a>'),
+                ("Кабинет", p["room"]), ("ORCID", orcid)]
         works = [w for w in PUBS if p["id"] in w["a"]][:4]
-        out += (f'<article class="who" id="{p["id"]}"><img src="img/{p["id"]}.jpg" alt="{p["name"]}" loading="lazy">'
-                f'<div><h2>{p["name"]}</h2><p class="d">{p["title"]}</p><p>{p["role"]}</p><dl>{"".join(c)}</dl></div>'
-                f'<div><h3>Последни публикации</h3>{pub_list(works)}<p><a href="https://orcid.org/{p["orcid"]}">Всички в ORCID</a></p></div></article>\n')
-    return out
+        out += (f'<article class="who" id="{p["id"]}"><img src="img/{p["id"]}.jpg" alt="" loading="lazy">'
+                f'<div><h2>{p["name"]}</h2><p class="d">{p["title"]}</p><p>{p["role"]}</p><dl>'
+                + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in rows)
+                + f'</dl></div><div><h3>Последни публикации</h3>{pub_list(works)}<p><a href="https://orcid.org/{p["orcid"]}">Всички в ORCID</a></p></div></article>\n')
+    return f'{out}<div class="ppl">\n{rest}</div>'
 
 
 def project_end(path):
