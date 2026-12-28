@@ -124,6 +124,20 @@ const slide=(x,y,r=0)=>(e,k)=>{e.style.transform=k<1?`translate(${px(x,k)},${px(
 const root=document.documentElement, tall=matchMedia('(min-height:600px)');
 const proj=document.getElementById('projects'), inn=proj?.querySelector('.in'), track=proj?.querySelector('.cards'), cards=track?[...track.children]:[];
 let travel=0, bar;
+// Къде работим: трите текста се сменят със скрола; самият глобус (globe.js) се зарежда, когато наближи
+const places=document.getElementById('places'), stops=places?$$('.stop',places):[], pics=places?$$('.pic',places):[], edges=[[-1,.36],[.4,.66],[.76,2]], rest=[.26,.55,.95];
+function tour(){
+  const r=places.getBoundingClientRect(),run=r.height-innerHeight; if(r.top>innerHeight||r.bottom<0||run<10)return;
+  const p=clamp(-r.top/run);
+  stops.forEach((s,i)=>{
+    const a=clamp((p-edges[i][0])/.05),b=clamp((p-edges[i][1])/.05),k=a*(1-b);
+    s.style.opacity=pics[i].style.opacity=k.toFixed(3);s.style.setProperty('--dy',(46*(1-a)-46*b).toFixed(1)+'px');s.style.pointerEvents=k>.5?'':'none';
+  });
+}
+if(places)new IntersectionObserver(([e],o)=>{
+  if(!e.isIntersecting)return; o.disconnect();
+  for(const f of ['globe-data.js','globe.js']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>places.classList.add('still');document.body.append(s)}
+},{rootMargin:'150% 0px'}).observe(places);
 if(home){
   bar=document.createElement('div');bar.className='bar';bar.setAttribute('aria-hidden','true');inn.append(bar);
 
@@ -142,7 +156,7 @@ if(home){
   move('.news li',(e,k)=>{e.style.setProperty('--line',k.toFixed(3))},{to:.62});
   move('.news li>img',(e,k)=>{slide(-160,0,-4)(e,k);e.style.clipPath=k<1?`inset(0 ${(60*(1-k)).toFixed(1)}% 0 0 round 2px)`:''},{to:.58,by:'li'});
   move('.news li>div',slide(140,0),{to:.62,by:'li'});
-  move('.more',slide(0,60),{to:.8});
+  move('.more:not(.stop *)',slide(0,60),{to:.8});
   // Филмът се отваря от малък прозорец до цял кадър
   move('.film .video',(e,k)=>{
     e.style.clipPath=k<1?`inset(${(26*(1-k)).toFixed(2)}% ${(34*(1-k)).toFixed(2)}% round 2px)`:'';
@@ -178,6 +192,8 @@ if(home){
     if(!e.target.matches('a,button')||!e.target.matches(':focus-visible'))return;
     const c=cards.findIndex(x=>x.contains(e.target));
     if(c>=0&&travel)return lenis.scrollTo(topOf(proj)+Math.min(travel,Math.max(0,cards[c].offsetLeft-cards[0].offsetLeft)),{duration:.6});
+    const w=stops.findIndex(x=>x.contains(e.target));
+    if(w>=0&&places.offsetHeight>innerHeight*2)return lenis.scrollTo(topOf(places)+rest[w]*(places.offsetHeight-innerHeight),{duration:.8});
     if(scene?.contains(e.target))return lenis.scrollTo(topOf(scene)+scene.offsetHeight-innerHeight,{duration:.6});
     // първо браузърът скролва сам, после довършваме до мястото, където блокът е разкрит
     if(e.target.closest('main'))setTimeout(()=>{
@@ -208,6 +224,7 @@ function measure(){
 function flow(){
   if(!home)return;
   const y=scrollY;
+  tour();
   if(travel){
     const r=proj.getBoundingClientRect(),H=innerHeight,W=inn.clientWidth;
     if(r.top<H&&r.bottom>0){
