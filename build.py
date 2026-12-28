@@ -126,8 +126,14 @@ def project_rows(_):
     for p in projects():
         facts = "".join(f"<div><dt>{n}</dt><dd>{p[k]}</dd></div>" for k, n in (("status", "Докъде сме"), ("period", "Период"), ("partners", "Партньори")) if p.get(k))
         rows += (f'<li class="row"><img src="img/{p["img"]}" alt="" loading="lazy"><div><h2><a href="{p["url"]}">{p["name"]}</a></h2>'
-                 f'<p>{p["short"]}</p><dl>{facts}</dl></div></li>\n')
+                 f'<p>{p["short"]}</p><dl>{facts}</dl>{credit(p["url"][:-5])}</div></li>\n')
     return rows
+
+
+def credit(name):
+    """Авторът на корицата на проект, от полето „credit“ в неговия файл. Без полето не се показва нищо."""
+    meta, _ = split(ROOT / f"src/bg/{name}.html")
+    return f'<p class="cr">{meta["credit"].strip()}</p>' if meta.get("credit") else ""
 
 
 def person_links(text):
@@ -259,6 +265,7 @@ def render(path, layout):
         body = re.sub(r"\{\{%s\}\}" % name, fn, body)
     body = re.sub(r"\{\{pubs (\w+)\}\}", pubs, body)
     body = re.sub(r"\{\{news (\w+)\}\}", news, body)
+    body = re.sub(r"\{\{credit (\w+)\}\}", lambda m: credit(m[1]), body)
     body = re.sub(r"\{\{years\}\}", years, body)
     body = re.sub(r"\{\{fig (.+?)\}\}", fig, body)
     body = re.sub(r"\{\{video (.+?)\}\}", video, body)
