@@ -28,6 +28,21 @@ function draw(){
 const ask=()=>{if(!busy){busy=true;requestAnimationFrame(draw)}};
 addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);addEventListener('load',ask);draw();
 
+// Прозорче, което следва курсора: слага се с data-tip="текст" на връзката
+const tip=document.createElement('div');tip.className='tip';tip.setAttribute('aria-hidden','true');document.body.append(tip);
+function place(x,y){
+  const w=tip.offsetWidth/2+8;
+  tip.style.translate=`${Math.min(Math.max(x,w),document.documentElement.clientWidth-w)}px ${y}px`;
+}
+for(const a of document.querySelectorAll('[data-tip]')){
+  const show=()=>{tip.textContent=a.dataset.tip;tip.classList.add('on')}, hide=()=>tip.classList.remove('on');
+  a.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){show();place(e.clientX,Math.max(e.clientY+26,a.getBoundingClientRect().bottom+8))}});
+  a.addEventListener('pointerleave',hide);
+  a.addEventListener('focus',()=>{if(a.matches(':focus-visible')){const r=a.getBoundingClientRect();show();place(r.left+r.width/2,r.bottom+10)}});
+  a.addEventListener('blur',hide);
+}
+addEventListener('scroll',()=>tip.classList.remove('on'),{passive:true});
+
 // Видео: зарежда се на място едва при натискане
 let wait=null;
 document.addEventListener('click',e=>{
