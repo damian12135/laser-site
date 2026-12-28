@@ -155,6 +155,7 @@ figcaption{margin-top:10px;font-size:16px;line-height:1.4;color:var(--soft)}
 
 @media(max-width:1200px){.ppl{grid-template-columns:repeat(3,minmax(0,1fr))}.wx{gap:32px 44px}}
 @media(max-width:900px){.three span{display:none}.card,.card.w{grid-column:span 3}.card:last-child{grid-column:1/-1}.card:last-child img{aspect-ratio:21/9}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gal.tall img{aspect-ratio:3/4}@media(min-width:481px){.gal.tall{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){
 header{gap:10px}header img{height:44px}.three .mid img{height:52px}header a{font-size:13px;gap:8px}header img[src$="ftk.svg"]{height:40px}
 .card,.card.w,.card:last-child{grid-column:1/-1}.card:last-child img{aspect-ratio:16/10}.cards{gap:36px}
