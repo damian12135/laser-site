@@ -7,9 +7,11 @@
 затова данните се теглят тук, при изграждането на сайта. То дава само последните
 24 часа, минута по минута и без час, затова часът се смята назад от момента на теглене.
 По-старите часове се взимат от history.json на самия сайт.
+Ако Grafana не отговори, остава предишното теглене от сайта, с неговия час на обновяване.
 """
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from collections import Counter
@@ -30,8 +32,15 @@ BODY = json.dumps({"intervalMs": 60000, "maxDataPoints": 1500,
 
 def fetch(panel):
     req = urllib.request.Request(URL % panel, BODY, {"content-type": "application/json"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        frame = next(iter(json.load(r)["results"].values()))["frames"][0]
+    for left in (2, 1, 0):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                frame = next(iter(json.load(r)["results"].values()))["frames"][0]
+            break
+        except OSError:  # тук влизат и прекъсване, и изтекло време
+            if not left:
+                raise
+            time.sleep(5)
     return tuple(v for v in frame["data"]["values"][0] if v is not None)
 
 
@@ -77,11 +86,24 @@ def hourly(rows, now):
     return [{"t": t, **v} for t, v in out.items() if len(v) == len(rows)]
 
 
+def last(site):
+    """Предишното теглене от сайта. Ако и то липсва, спираме, за да не публикуваме празни данни."""
+    for name in ("weather.json", "history.json"):
+        with urllib.request.urlopen(site + name, timeout=30) as r:
+            data = json.load(r)
+        (ROOT / "data").mkdir(exist_ok=True)
+        (ROOT / "data" / name).write_text(json.dumps(data), encoding="utf8")
+
+
 def main():
     site = next(line.split('"')[1] for line in (ROOT / "build.py").read_text(encoding="utf8").splitlines() if line.startswith("SITE = "))
     now = datetime.now(ZoneInfo("Europe/Sofia"))
     with ThreadPoolExecutor(5) as pool:
-        got = dict(zip(PANELS, pool.map(read, PANELS)))
+        try:
+            got = dict(zip(PANELS, pool.map(read, PANELS)))
+        except (OSError, LookupError, ValueError) as e:
+            print("Grafana не отговаря, остава предишното теглене:", e)
+            return last(site)
     data = {k: v[0] for k, v in got.items()}
     data |= {"time": now.strftime("%d.%m.%Y, %H:%M"), "iso": now.isoformat()}
     hours = {h["t"]: h for h in hourly({k: v[1] for k, v in got.items()}, now)}

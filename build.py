@@ -288,6 +288,7 @@ def main():
     urls = [SITE + p.name.replace("index.html", "") for p in sorted((ROOT / "src/bg").glob("*.html"))
             if not re.search(r"^(index: не|link: )", p.read_text(encoding="utf8"), re.M)]
     shutil.copy(ROOT / "data/history.json", DIST)
+    shutil.copy(ROOT / "data/weather.json", DIST)
     shutil.copy(ROOT / "data/space.json", DIST)
     (DIST / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
