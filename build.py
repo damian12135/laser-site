@@ -4,6 +4,7 @@
 Кратки команди в съдържанието:
   {{fig файл.jpg|надпис|описание}}       снимка с надпис
   {{video адрес|постер.jpg|заглавие}}    вградено видео
+  {{news 3}} или {{news all}}             последните новини от src/bg/news-*.html
   {{w ключ поле}}                        стойност от метеостанцията, напр. {{w temp now}}
 """
 import html
@@ -41,12 +42,62 @@ def weather(m):
     return str(v)
 
 
+def split(path):
+    head, body = path.read_text(encoding="utf8").split("\n\n", 1)
+    return dict((line + " ").split(": ", 1) for line in head.splitlines()), body
+
+
+def posts():
+    """Новините, най-новата първа. Полетата им са в началото на всеки файл news-*.html."""
+    out = []
+    for path in (ROOT / "src/bg").glob("news-*.html"):
+        meta, _ = split(path)
+        out.append({k: v.strip() for k, v in meta.items()} | {"url": path.name})
+    return sorted(out, key=lambda p: p["date"], reverse=True)
+
+
+def news(m):
+    items = posts()
+    return "\n".join(
+        f'<li class="item" data-year="{p["date"][:4]}"><img src="img/{p["img"]}" alt="" loading="lazy">'
+        f'<div><span class="d">{p["when"]}</span><h3><a href="{p["url"]}">{p["head"]}</a></h3>'
+        f'<p class="soft">{p["desc"]}</p></div></li>'
+        for p in (items if m[1] == "all" else items[:int(m[1])]))
+
+
+def years(_):
+    ys = sorted({p["date"][:4] for p in posts()}, reverse=True)
+    return ('<div class="years" role="group" aria-label="Филтър по година"><button type="button" aria-pressed="true">Всички</button>'
+            + "".join(f'<button type="button" aria-pressed="false" data-year="{y}">{y}</button>' for y in ys) + "</div>")
+
+
+def article(path, meta, body):
+    """Обвивката на една новина: дата, заглавие, път назад, свързан проект, съседни новини."""
+    items = posts()
+    i = [p["url"] for p in items].index(path.name)
+    top = (f'<section id="top" class="dark" aria-label="Начален екран">\n<header><a href="index.html"><img src="logo.svg" '
+           f'alt="LASER Lab, начална страница" width="200" height="52"></a></header>\n<div class="hero"><div class="in">'
+           f'<a class="back" href="news.html">Всички новини</a><h1>{meta["head"]}</h1><p>{meta["when"]}</p></div></div>\n</section>\n<!--nav-->\n')
+    if body.startswith(("{{fig", '<div class="video-first"')):
+        first, body = body.split("\n", 1)
+        body = f'<section class="band lead"><div class="in full">{first}</div></section>\n{body}'
+    end = ""
+    if meta["project"]:
+        url, name = meta["project"].split("|")
+        end += f'<a class="btn" href="{url}">Към проекта „{name}“</a>'
+    near = ""
+    for label, k in (("По-нова", i - 1), ("По-стара", i + 1)):
+        if 0 <= k < len(items):
+            near += f'<a href="{items[k]["url"]}"><span class="d">{label}</span><b>{items[k]["head"]}</b></a>'
+    return top + body + f'\n<section class="band next"><div class="in">{end}<nav class="near" aria-label="Други новини">{near}</nav></div></section>\n'
+
+
 def seo(path, meta):
     """Етикети за търсачките и за споделяне на връзка. „index: не“ скрива страницата от тях."""
     if meta.get("index") == "не":
         return '<meta name="robots" content="noindex">\n'
     url = SITE + ("" if path.name == "index.html" else path.name)
-    tags = {"og:type": "website", "og:site_name": "LASER Lab", "og:locale": "bg_BG", "og:url": url,
+    tags = {"og:type": "article" if meta.get("kind") == "article" else "website", "og:site_name": "LASER Lab", "og:locale": "bg_BG", "og:url": url,
             "og:title": meta["title"], "og:description": meta["desc"],
             "og:image": SITE + "img/" + meta.get("image", "share.jpg")}
     out = f'<link rel="canonical" href="{url}">\n'
@@ -65,8 +116,12 @@ def seo(path, meta):
 
 
 def render(path, layout):
-    head, body = path.read_text(encoding="utf8").split("\n\n", 1)
-    meta = dict(line.split(": ", 1) for line in head.splitlines())
+    meta, body = split(path)
+    meta = {k: v.strip() for k, v in meta.items()}
+    if meta.get("kind") == "article":
+        body = article(path, meta, body)
+    body = re.sub(r"\{\{news (\w+)\}\}", news, body)
+    body = re.sub(r"\{\{years\}\}", years, body)
     body = re.sub(r"\{\{fig (.+?)\}\}", fig, body)
     body = re.sub(r"\{\{video (.+?)\}\}", video, body)
     body = re.sub(r"\{\{w (\w+) ?(\w*)\}\}", weather, body)
@@ -74,7 +129,9 @@ def render(path, layout):
     out = layout.replace("{{title}}", meta["title"]).replace("{{desc}}", html.escape(meta["desc"]))
     out = out.replace("{{home}}", "" if home else "index.html")
     out = out.replace("{{kind}}", "home" if home else "sub " + meta.get("kind", ""))
-    out = out.replace("{{main}}", ("" if home else path.name) + "#main").replace("{{year}}", str(date.today().year))
+    # кой ред в картата е отбелязан: 1 Проекти, 2 Новини, -1 нищо
+    section = -1 if meta.get("kind") == "legal" else 2 if path.name.startswith("news") else 1
+    out = out.replace("{{section}}", str(section)).replace("{{main}}", ("" if home else path.name) + "#main").replace("{{year}}", str(date.today().year))
     # 404 се отваря от произволен адрес, затова връзките в нея тръгват от началото на сайта
     out = out.replace("{{base}}", f'<base href="{SITE}">\n' if path.name == "404.html" else "")
     out = out.replace("{{seo}}", seo(path, meta))

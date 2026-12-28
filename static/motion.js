@@ -13,7 +13,7 @@ for(const i of $$('.card>img,.pair>div>img,.two>img,.gal img,.full img')){
   const p=document.createElement('span');p.className='ph';i.before(p);p.append(i);
 }
 const home=document.body.classList.contains('home');
-if(!home)for(const e of $$('.card,.news li,.film>*,.pair>div,.wx>div,.wx dl>div,.note,.two>*,.all,.ppl>div,#contact .in>div,.txt>*:not(h2),.gal figure,.full figure,.sub .band .video'))
+if(!home)for(const e of $$('.card,.posts .item,.near a,.news li,.film>*,.pair>div,.wx>div,.wx dl>div,.note,.two>*,.all,.ppl>div,#contact .in>div,.txt>*:not(h2),.gal figure,.full figure,.sub .band .video'))
   if(!e.parentElement.closest('.rv'))e.classList.add('rv');
 
 // Числата от метеостанцията се броят до стойността си
@@ -97,7 +97,7 @@ function frame(){
     }
   });
   stage.style.setProperty('--dim',(.62*(1-clamp(k*2.2))).toFixed(3));
-  stage.style.setProperty('--cap',clamp((k-.8)*5).toFixed(3));
+  stage.style.setProperty('--cap',clamp((k-.8)*5).toFixed(3));stage.classList.toggle('done',k>.9);
   place.style.opacity=1-clamp(k*3);place.style.scale=1+k*.25;
 }
 
@@ -116,20 +116,17 @@ let travel=0, bar;
 if(home){
   bar=document.createElement('div');bar.className='bar';bar.setAttribute('aria-hidden','true');inn.append(bar);
 
-  // Новини: линията се изтегля, датата идва отляво, текстът отдясно
-  move('.news li',(e,k)=>{e.style.setProperty('--line',k.toFixed(3))},{to:.7});
-  move('.news .d',slide(-90,0),{to:.7,by:'li'});
-  move('.news li>div',slide(140,0),{to:.7,by:'li'});
+  // Новини: линията се изтегля, снимката идва отляво, текстът отдясно
+  move('.news li',(e,k)=>{e.style.setProperty('--line',k.toFixed(3))},{to:.62});
+  move('.news li>img',(e,k)=>{slide(-160,0,-4)(e,k);e.style.clipPath=k<1?`inset(0 ${(60*(1-k)).toFixed(1)}% 0 0 round 8px)`:''},{to:.58,by:'li'});
+  move('.news li>div',slide(140,0),{to:.62,by:'li'});
+  move('.more',slide(0,60),{to:.8});
   // Филмът се отваря от малък прозорец до цял кадър
   move('.film .video',(e,k)=>{
     e.style.clipPath=k<1?`inset(${(26*(1-k)).toFixed(2)}% ${(34*(1-k)).toFixed(2)}% round ${(8+40*(1-k)).toFixed(0)}px)`:'';
     const i=e.querySelector('img');if(i)i.style.scale=(1.35-.35*k).toFixed(3);
   },{to:.4});
   move('.film>div:last-child',slide(120,0),{from:.85,to:.4,by:'.film'});
-  // Двете събития се събират от двете страни
-  move('.pair>div:first-child',slide(-120,90,-5),{to:.5});
-  move('.pair>div:last-child',slide(120,170,5),{to:.45});
-
   // Метеостанция: температурата се пълни отдолу нагоре, редовете влизат един след друг
   move('.wx .t',(e,k)=>{e.style.setProperty('--fill',(k*100).toFixed(1)+'%');e.style.transform=k<1?`scale(${(.55+.45*k).toFixed(3)})`:''},{to:.35});
   move('.wx .t+p',slide(0,50),{to:.75});
@@ -160,6 +157,7 @@ if(home){
     if(!e.target.matches('a,button')||!e.target.matches(':focus-visible'))return;
     const c=cards.findIndex(x=>x.contains(e.target));
     if(c>=0&&travel)return lenis.scrollTo(topOf(proj)+Math.min(travel,Math.max(0,cards[c].offsetLeft-cards[0].offsetLeft)),{duration:.6});
+    if(scene?.contains(e.target))return lenis.scrollTo(topOf(scene)+scene.offsetHeight-innerHeight,{duration:.6});
     // първо браузърът скролва сам, после довършваме до мястото, където блокът е разкрит
     if(e.target.closest('main'))setTimeout(()=>{
       if(document.activeElement===e.target&&e.target.getBoundingClientRect().bottom>innerHeight*.4)lenis.scrollTo(topOf(e.target)-innerHeight*.3,{duration:.5});

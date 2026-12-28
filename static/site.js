@@ -17,7 +17,7 @@ function draw(){
     const y=innerHeight*.4, end=scrollY+innerHeight>=document.documentElement.scrollHeight-4;
     let i=0; secs.forEach((s,k)=>{if(s.getBoundingClientRect().top<=y)i=k});
     mark(end&&scrollY>0?secs.length-1:i);
-  }else if(!document.body.classList.contains('legal'))mark(1);
+  }else if(+document.body.dataset.section>=0)mark(+document.body.dataset.section);
   const boxes=bands.map(b=>[b.getBoundingClientRect(),b.classList.contains('dark')]);
   for(const a of links){
     const r=a.getBoundingClientRect(), y=r.top+r.height/2;
@@ -69,5 +69,13 @@ document.addEventListener('click',e=>{
 document.addEventListener('securitypolicyviolation',e=>{
   if(!wait||!/frame|child/.test(e.effectiveDirective))return;
   const p=document.createElement('p');p.textContent='Този преглед не допуска външни видеа. В публикувания сайт видеото тръгва тук.';wait.replaceChildren(p);
+});
+
+// Новини: филтър по година
+const years=[...document.querySelectorAll('.years button')];
+for(const b of years)b.addEventListener('click',()=>{
+  for(const x of years)x.setAttribute('aria-pressed',x===b);
+  for(const p of document.querySelectorAll('.posts .item'))p.hidden=!!b.dataset.year&&p.dataset.year!==b.dataset.year;
+  lenis.resize();
 });
 }
