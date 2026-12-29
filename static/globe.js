@@ -1,5 +1,5 @@
 {
-// Глобус от светещи точки: камерата лети със скрола от София до Рожен и до Антарктида.
+// Полет с радиосигнала: от София до спътник, надолу до Рожен и през океана до Антарктида. Земята стои неподвижна.
 // Чист WebGL, без библиотеки. Сушата идва от globe-data.js. Общото за сцените е в scene.js.
 const box=document.getElementById('places'), D2R=Math.PI/180, data=window.GLOBE;
 Scene(box,document.getElementById('globe'),S=>{
@@ -35,7 +35,10 @@ for(let i=1;i<ring.length;i++){const a=at(ring[i-1][1],ring[i-1][0]),b=at(ring[i
 // Лъчите: x,y,z, място по дължината, кой лъч
 const arcs=[];
 function arc(a,b,h,n,id){for(let i=0;i<=n;i++){const k=i/n,p=mul(slerp(a,b,k),1+h*Math.sin(Math.PI*k)**.8);arcs.push(p[0],p[1],p[2],k,id)}}
-arc(TU,RO,.0062,700,0);arc(TU,BA,.34,3200,1);
+// спътникът, покрай който минава камерата, стои на едно място над Балканите
+const SAT=at(45.2,27.6,1.33);
+const ray=(a,b,n,id)=>{for(let i=0;i<=n;i++){const k=i/n;arcs.push(...add(mul(a,1-k),mul(b,k)),k,id)}};
+ray(TU,SAT,1500,0);ray(SAT,RO,1500,1);arc(RO,BA,.3,5200,2);
 const pins=[...TU,0,...RO,1,...BA,2];
 
 // Плътна тъмна сфера, която скрива гърба, и ореолът около нея
@@ -70,7 +73,31 @@ const quad=(a,b,c,d,s)=>{for(const v of [a,b,c,a,c,d])tri.push(...v,s)}, line=(a
   for(let i=0;i<20;i++){const a=i*Math.PI/10,b=a+Math.PI/10,c=[Math.cos(a)*.34,Math.sin(a)*.34,-.72],d=[Math.cos(b)*.34,Math.sin(b)*.34,-.72];line(c,d,1);if(i%5===0)line(c,[0,0,-z],.6)}
 }
 
-const B={pts:buf(pts),arcs:buf(arcs),pins:buf(pins),ball:buf(ball),grid:buf(grid),trail:buf(trail),paths:buf(paths),tri:buf(tri),edge:buf(edge),bi:buf(bi,gl.ELEMENT_ARRAY_BUFFER)};
+// Спътникът отблизо: триъгълници с място, нормала и материал (0 златно фолио, 1 слънчев панел, 2 метал, 3 бяла чиния, 4 излъчвател).
+// Оси: x по посоката, y по панелите, z навън от Земята; чиниите гледат към Земята (−z).
+const craft=[];
+const face=(p,n,k)=>{for(const i of [0,1,2,0,2,3])craft.push(...p[i],...(n.length===4?n[i]:n),k)};
+function box3(c,h,k){for(let i=0;i<3;i++)for(const g of [-1,1]){const u=(i+1)%3,v=(i+2)%3,n=[0,0,0];n[i]=g;face([[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{const q=[...c];q[i]+=g*h[i];q[u]+=a*h[u];q[v]+=b*h[v];return q}),n,k)}}
+function tube(a,b,r0,r1,k,N=10){const d=unit(sub(b,a)),e=unit(cross(d,Math.abs(d[0])<.9?[1,0,0]:[0,1,0])),f=cross(d,e),q=i=>add(mul(e,Math.cos(i*2*Math.PI/N)),mul(f,Math.sin(i*2*Math.PI/N)));
+  for(let i=0;i<N;i++){const m=q(i),n=q(i+1);face([add(a,mul(m,r0)),add(a,mul(n,r0)),add(b,mul(n,r1)),add(b,mul(m,r1))],[m,n,n,m],k)}}
+function dish(c,ax,R,deep){const e=unit(cross(ax,[0,1,0])),f=cross(ax,e),N=40,M=8;
+  const q=(i,j)=>{const a=j*2*Math.PI/N,x=i/M*R,d=add(mul(e,Math.cos(a)),mul(f,Math.sin(a)));return [add(add(c,mul(d,x)),mul(ax,deep*(i/M)**2)),unit(sub(ax,mul(d,2*deep*i/M/R)))]};
+  for(let i=0;i<M;i++)for(let j=0;j<N;j++){const v=[q(i,j),q(i+1,j),q(i+1,j+1),q(i,j+1)];face(v.map(x=>x[0]),v.map(x=>x[1]),3)}
+  const F=add(c,mul(ax,R*.95));for(let j=0;j<3;j++){const a=j*2*Math.PI/3+.5;tube(q(M*.92,j*N/3+3)[0],F,.007,.007,2,5)}
+  tube(add(F,mul(ax,.03)),add(F,mul(ax,-.07)),.028,.05,4,14)}
+box3([0,0,0],[.26,.3,.4],0);box3([0,0,.41],[.28,.32,.015],2);box3([0,0,-.41],[.28,.32,.015],2);
+for(const x of [-.262,.262])for(const y of [-.302,.302])box3([x,y,0],[.012,.012,.4],2);
+for(const g of [-1,1]){
+  tube([0,g*.3,0],[0,g*.62,0],.022,.022,2);
+  for(const x of [-.3,.3])tube([0,g*.5,0],[x,g*.64,0],.012,.012,2,6);
+  for(let i=0;i<4;i++){const y=g*(.98+i*.72);box3([0,y,0],[.4,.335,.008],1);
+    for(const x of [-.405,.405])box3([x,y,0],[.008,.34,.014],2);for(const e of [-.34,.34])box3([0,y+e,0],[.41,.008,.014],2)}
+}
+dish([0,0,-.46],[0,0,-1],.36,.1);tube([0,0,-.42],[0,0,-.47],.08,.08,2);
+dish([.42,0,-.2],unit([.35,0,-1]),.2,.06);tube([.26,0,-.14],[.42,0,-.19],.02,.02,2);
+tube([-.18,.2,.42],[-.18,.2,.78],.007,.004,2,6);tube([.15,-.2,.42],[.15,-.2,.6],.05,.02,2,12);
+
+const B={craft:buf(craft),pts:buf(pts),arcs:buf(arcs),pins:buf(pins),ball:buf(ball),grid:buf(grid),trail:buf(trail),paths:buf(paths),tri:buf(tri),edge:buf(edge),bi:buf(bi,gl.ELEMENT_ARRAY_BUFFER)};
 const round='float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,.35,d);';
 const P={
  trail:prog(`attribute vec2 a;uniform mat4 m;uniform vec3 eye;uniform vec4 q[${sats.length}];uniform float sp[${sats.length}],dpr,t,k;varying vec4 c;
@@ -82,6 +109,20 @@ const P={
  paths:prog('attribute vec3 a;uniform mat4 m;void main(){gl_Position=m*vec4(a,1.);}','uniform float k;void main(){gl_FragColor=vec4(vec3(.36,.58,1.)*.22*k,0.);}'),
  body:prog('attribute vec4 a;uniform mat4 m,w;varying float s;void main(){s=a.w;gl_Position=m*w*vec4(a.xyz,1.);}',
  'uniform float k,edge;varying float s;void main(){gl_FragColor=edge>.5?vec4(vec3(.72,.87,1.)*s*k,0.):vec4(vec3(.03,.09,.24)*(s+.4)*k,.88*k);}'),
+ craft:prog(`attribute vec3 a,n;attribute float q;uniform mat4 m,w;varying vec3 o,v,wp;varying float k;void main(){o=a;k=q;v=mat3(w)*n;vec4 p=w*vec4(a,1.);wp=p.xyz;gl_Position=m*p;}`,
+ `uniform vec3 eye;uniform float t,on;varying vec3 o,v,wp;varying float k;
+ float h(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.5);}
+ float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+ vec3 sky(vec3 d,vec3 up){float e=dot(d,up);return mix(vec3(.10,.26,.62),vec3(.02,.03,.06),smoothstep(-.75,-.1,e))+vec3(.05,.12,.3)*exp(-abs(e+.55)*7.);}
+ void main(){vec3 e=normalize(eye-wp),n=normalize(v),L=normalize(vec3(-.25,.12,.95)),up=normalize(wp);if(dot(n,e)<0.)n=-n;
+ vec3 base=vec3(.62,.66,.72);float gl=40.,sp=.5,mt=.6;
+ if(k<.5){vec3 p=o*34.+2.*ns(o*9.);n=normalize(n+.42*(vec3(ns(p),ns(p+7.),ns(p+13.))-.5));base=vec3(1.,.70,.27);gl=22.;sp=1.1;mt=.45;}
+ else if(k<1.5){vec2 g=vec2(o.x*12.5,abs(o.y)*12.5),c=abs(fract(g)-.5);float ln=smoothstep(.44,.48,max(c.x,c.y));base=mix(vec3(.022,.055,.19)*(.8+.5*h(vec3(floor(g),1.))),vec3(.34,.42,.55),ln*.8);gl=90.;sp=.9;mt=.5;}
+ else if(k>2.5&&k<3.5){base=vec3(.86,.89,.94);gl=18.;sp=.15;mt=.08;}
+ vec3 r=reflect(-e,n);float d=max(dot(n,L),0.),f=pow(1.-max(dot(n,e),0.),4.);
+ vec3 c=base*(d*1.05+.07+vec3(.10,.20,.42)*max(-dot(n,up),0.))*(1.-mt*.55)+sky(r,up)*mix(vec3(1.),base*1.5,mt)*(mt*.8+f*.5)+mix(vec3(1.),base,mt*.6)*pow(max(dot(r,L),0.),gl)*sp;
+ if(k>3.5)c=mix(vec3(.55,.5,.42)*(d+.2),vec3(1.,.82,.45)*(1.5+.4*sin(t*5.)),on);
+ gl_FragColor=vec4(pow(c,vec3(.85)),1.);}`),
  pts:prog(`attribute vec4 a;attribute float r;uniform mat4 m;uniform vec3 eye;uniform float dpr,near,south,t,size;varying vec4 c;
  void main(){vec3 p=a.xyz;gl_Position=m*vec4(p*1.0008,1.);float w=gl_Position.w,k=a.w;
  vec3 v=normalize(eye-p);float f=max(dot(p,v),0.);
@@ -92,14 +133,14 @@ const P={
  if(k<.5){al=light*tw*(1.-.9*max(near,south));s=clamp(s,1.5,3.2);}
  else if(k<1.5){al=near*.42*tw*smoothstep(.9903,.9955,dot(p,vec3(.30250,.67172,.67620)));s=clamp(s*.5,1.2,2.);}
  else if(k<2.5){al=south*.8*tw;s=clamp(s*.6,1.3,2.4);}
- else if(k<3.5){al=near*(.75+.25*r)*tw*clamp(.42/w,.3,1.);s=clamp(s*.6,1.4,2.6);col=mix(vec3(.62,.80,1.),vec3(1.),r);}
+ else if(k<3.5){al=near*(.75+.25*r)*tw*clamp(.28/w,.3,1.);s=clamp(s*.6,1.4,2.6);col=mix(vec3(.62,.80,1.),vec3(1.),r);}
  else{al=near*clamp(.42/w,.15,1.);s=1.9;col=vec3(1.,.80,.40);}
  al*=smoothstep(.02,.35,f);gl_PointSize=s*dpr*1.35;c=vec4(col,al);if(al<.01)gl_Position=vec4(9.,9.,9.,1.);}`,
  `varying vec4 c;void main(){${round}gl_FragColor=vec4(c.rgb*a*c.a,0.);}`),
- arcs:prog(`attribute vec4 a;attribute float r;uniform mat4 m;uniform float dpr,t;uniform vec2 on,off;uniform float wide;varying vec4 c;
- void main(){gl_Position=m*vec4(a.xyz,1.);float o=r<.5?on.x:on.y,z=r<.5?off.x:off.y,k=a.w;
+ arcs:prog(`attribute vec4 a;attribute float r;uniform mat4 m;uniform float dpr,t;uniform vec3 on,off;uniform float wide;varying vec4 c;
+ void main(){gl_Position=m*vec4(a.xyz,1.);float o=r<.5?on.x:r<1.5?on.y:on.z,z=r<.5?off.x:r<1.5?off.y:off.z,k=a.w;
  float line=smoothstep(o,o-.02,k)*z;
- float q=fract(k-t*(r<.5?.35:.16)*1.);float pulse=pow(q,14.);float head=smoothstep(.05,0.,abs(k-o))*step(o,.995);
+ float q=fract(k*(r<1.5?1.:3.)-t*.35);float pulse=pow(q,14.);float head=smoothstep(.05,0.,abs(k-o))*step(o,.995);
  float al=line*(.30+1.1*pulse)+head*z;gl_PointSize=dpr*wide*(1.5+1.4*pulse+(wide>1.5?.6:2.2)*head);
  c=vec4(mix(vec3(.95,.70,.28),vec3(1.,.95,.8),clamp(pulse+head,0.,1.)),wide>1.5?al*.10:al);if(al<.005)gl_Position=vec4(9.,9.,9.,1.);}`,
  `varying vec4 c;void main(){${round}gl_FragColor=vec4(c.rgb*a*c.a,0.);}`),
@@ -120,34 +161,52 @@ const P={
 
 const satQ=new Float32Array(sats.flatMap(q=>q.slice(0,4))), satV=new Float32Array(sats.map(q=>q[4]));
 let W=0,H=0,D=1;
-// Спирки на камерата: дял от скрола, посока, колко към центъра на Земята гледа, разстояние, наклон
-const M=at(42.35,24.95);
-const stops=[[0,at(24,-28),.196,5.1,.12],[.2,at(41,20),.13,2.5,.42],[.32,at(42,21),.12,2.2,.46],[.48,M,0,.215,.72],[.62,M,0,.2,.66],[.82,BA,0,.78,.62],[1,BA,0,.62,.5]];
+// Полетът: дял от скрола, къде е камерата (ширина, дължина, височина в земни радиуси), накъде гледа (точка или [посока, наклон] в градуси),
+// зрителен ъгъл и колко мястото да е изместено встрани от текста. Между спирките всичко се мени плавно, без завъртане на Земята.
+const M=at(42.55,24.6);
+const fly=k=>{const p=slerp(RO,BA,k),q=slerp(RO,BA,k+.01),d=unit(sub(q,mul(p,dot(p,q)))),e=unit(cross([0,1,0],p)),n=cross(p,e);
+  return [Math.asin(p[1])/D2R,Math.atan2(p[0],p[2])/D2R,Math.atan2(dot(d,e),dot(d,n))/D2R]};
+const over=(p,k,h,pitch,fov,o)=>{const [la,lo,az]=fly(k);return [p,la,lo,h,[az,pitch],fov,o]};
+const keys=[
+  [0,34.2,23.4,.17,M,30,1],[.13,37.2,23.2,.105,at(42.75,24),30,1],
+  [.23,37.2,23.2,.19,at(44.4,26.4,1.22),38,.5],[.3,38.9,24.4,.275,SAT,40,.4],[.35,40.6,25.8,.37,SAT,42,.3],[.4,41.1,27.6,.455,SAT,44,.25],
+  [.455,39.6,27.2,.37,at(42.6,25.4),40,.5],[.55,35.6,25.2,.13,at(42.1,24.9),30,1],[.68,36.6,25,.1,at(42,24.8),30,1],
+  over(.735,.03,.2,-32,40,.4),over(.8,.33,.42,-35,46,.1),over(.86,.66,.4,-37,44,.2),[.925,-54.5,-49,.19,BA,32,1],[1,-56,-53.5,.13,BA,30,1]
+];
+const frame=(la,lo)=>{const u=at(la,lo),e=unit(cross([0,1,0],u));return [u,e,cross(u,e)]};
+const path=keys.map(([p,la,lo,h,look,fov,o])=>{
+  let a=look;
+  if(look.length===3){const [u,e,n]=frame(la,lo),v=unit(sub(look,mul(u,1+h)));a=[Math.atan2(dot(v,e),dot(v,n))/D2R,Math.asin(dot(v,u))/D2R]}
+  return [p,la,lo,Math.log(h),a[0],a[1],fov,o];
+});
+for(let i=1;i<path.length;i++)while(Math.abs(path[i][4]-path[i-1][4])>180)path[i][4]+=path[i][4]<path[i-1][4]?360:-360;
+// монотонна крива през спирките (Fritsch – Carlson): няма нито рязко спиране, нито прескачане
+const slope=path.map((k,i)=>k.map((v,c)=>{
+  if(!c||!i||i===path.length-1)return 0;
+  const a=path[i-1],b=path[i+1],x=k[0]-a[0],y=b[0]-k[0],d=(v-a[c])/x,e=(b[c]-v)/y;return d*e<=0?0:3*(x+y)/((2*y+x)/d+(y+2*x)/e);
+}));
 function camera(p){
-  let i=1;while(i<stops.length-1&&p>stops[i][0])i++;
-  const a=stops[i-1],b=stops[i],k=soft(clamp((p-a[0])/(b[0]-a[0]))),far=i===5?Math.sin(Math.PI*k**.7):0;
-  // на излитане първо се вдига, после се върти
-  const turn=i===5?soft(clamp((k-.2)/.65)):k, d=Math.exp(mix(Math.log(a[3]),Math.log(b[3]),k)+far*2.35);
-  return {dir:slerp(a[1],b[1],turn),s:Math.max(0,1-(mix(a[2],b[2],k)+.17*far)*d),d,tilt:mix(a[4],b[4],k)*(1-.6*far)};
+  let i=0;while(i<path.length-2&&p>path[i+1][0])i++;
+  const a=path[i],b=path[i+1],w=b[0]-a[0],k=clamp((p-a[0])/w),k2=k*k,k3=k2*k;
+  return a.map((v,c)=>c?v*(2*k3-3*k2+1)+slope[i][c]*w*(k3-2*k2+k)+b[c]*(3*k2-2*k3)+slope[i+1][c]*w*(k3-k2):p);
 }
 const mm=(a,b)=>{const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o};
 function view(p,t){
-  const c=camera(p),T=c.dir,n=unit(sub([0,1,0],mul(T,T[1]))),asp=W/H,fit=Math.max(1,1.02/asp);
-  const L=mul(T,c.s),sway=Math.sin(t*.22)*.05,e=cross(n,T);
-  const back=unit(add(add(mul(T,Math.cos(c.tilt)),mul(n,-Math.sin(c.tilt))),mul(e,sway)));
-  const eye=add(L,mul(back,c.d*fit)),z=back,x=unit(cross(n,z)),y=cross(z,x);
+  const [,la,lo,lh,az,pi,fov,o]=camera(p),h=Math.exp(lh),[u,e,n]=frame(la,lo),asp=W/H,wide=W>900;
+  const A=(az+Math.sin(t*.22)*1.1)*D2R,I=(pi+Math.sin(t*.17)*.5)*D2R,go=add(mul(n,Math.cos(A)),mul(e,Math.sin(A)));
+  const eye=mul(u,1+h),z=mul(add(mul(go,Math.cos(I)),mul(u,Math.sin(I))),-1),y=add(mul(go,-Math.sin(I)),mul(u,Math.cos(I))),x=cross(y,z);
   const V=[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1];
-  const f=1/Math.tan(15*D2R),nr=c.d*fit*.12,fr=9*fit,wide=W>900;
+  const f=1/(Math.tan(fov/2*D2R)*Math.max(1,.86/asp)),far=Math.hypot(...sub(eye,SAT)),nr=Math.max(.015,Math.min(h*.5,.05,far-.14)),fr=6;
   // мястото стои вдясно на компютър и горе на телефон
-  const ox=wide?.34:0,oy=wide?0:.34;
+  const ox=wide?.34*o:0,oy=wide?0:.34*o;
   const Q=[f/asp,0,0,0,0,f,0,0,-ox,-oy,(fr+nr)/(nr-fr),-1,0,0,2*fr*nr/(nr-fr),0];
-  return {m:mm(Q,V),eye,d:c.d,dir:T};
+  return {m:mm(Q,V),eye,far};
 }
 const labels=[...box.querySelectorAll('.pin-l')].map((e,i)=>({e,p:[TU,RO,BA][i]}));
 const use=(o,b,n,x)=>S.use(o,b,x?{a:n,r:1}:{a:n});
 return now=>{
   ({W,H,D}=S);const p=S.p(),t=now/1000;
-  const {m,eye,d,dir}=view(p,t),near=clamp((1.1-d)/.6)*clamp((dir[1]-.3)*4),south=clamp((2-d)/.9)*clamp((-dir[1]-.45)*5);
+  const {m,eye,far}=view(p,t),near=soft(clamp((.62-Math.hypot(...sub(eye,M)))/.3)),south=clamp((.95-Math.hypot(...sub(eye,BA)))/.5);
   gl.viewport(0,0,W*D,H*D);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   const base=(o,b,n,x)=>{const end=use(o,b,n,x);gl.uniformMatrix4fv(o.u('m'),false,m);gl.uniform3fv(o.u('eye'),eye);gl.uniform1f(o.u('dpr'),D);gl.uniform1f(o.u('t'),t%1000);return end};
@@ -159,26 +218,34 @@ return now=>{
   gl.disable(gl.CULL_FACE);gl.depthMask(false);
   end=base(P.grid,B.grid,3);gl.uniform1f(P.grid.u('k'),1-near);gl.drawArrays(gl.LINES,0,grid.length/3);end();
   end=base(P.pts,B.pts,4,true);gl.uniform1f(P.pts.u('near'),near);gl.uniform1f(P.pts.u('south'),south);gl.uniform1f(P.pts.u('size'),W>900?9:11);gl.drawArrays(gl.POINTS,0,pts.length/5);end();
-  // сателитите се скриват, когато камерата е ниско над България
-  const sky=clamp((d-.45)/.7);
+  // другите сателити се скриват, когато камерата е ниско над България
+  const sky=clamp((Math.hypot(...eye)-1.13)/.12);
   if(sky>0){
     end=base(P.paths,B.paths,3);gl.uniform1f(P.paths.u('k'),sky);gl.drawArrays(gl.LINES,0,paths.length/3);end();
     end=base(P.trail,B.trail,2);gl.uniform4fv(P.trail.u('q'),satQ);gl.uniform1fv(P.trail.u('sp'),satV);gl.uniform1f(P.trail.u('k'),sky);gl.drawArrays(gl.POINTS,0,trail.length/2);end();
     for(const q of sats.slice(0,3)){
-      const u=q[3]+q[4]*(t%1000),c=orbit(q,u),z=unit(c),x=unit(sub(orbit(q,u+.01*Math.sign(q[4])),c)),y=cross(z,x),k=sky*clamp((Math.hypot(...sub(eye,c))-.3)/.4),Z=.046;
+      const u=q[3]+q[4]*(t%1000),c=orbit(q,u),z=unit(c),x=unit(sub(orbit(q,u+.01*Math.sign(q[4])),c)),y=cross(z,x),k=sky*clamp((far-.7)/.3)*clamp((Math.hypot(...sub(eye,c))-.3)/.4),Z=.046;
       if(k<=0)continue;
       const w=new Float32Array([...mul(x,Z),0,...mul(y,Z),0,...mul(z,Z),0,...c,1]);
       for(const [b,l,type,e] of [[B.tri,tri,gl.TRIANGLES,0],[B.edge,edge,gl.LINES,1]]){end=base(P.body,b,4);gl.uniformMatrix4fv(P.body.u('w'),false,w);gl.uniform1f(P.body.u('k'),k);gl.uniform1f(P.body.u('edge'),e);gl.drawArrays(type,0,l.length/4);end()}
     }
   }
-  // първият лъч тръгва при кацането над Рожен, вторият лети заедно с камерата
-  const a0=soft(clamp((p-.42)/.08)),a1=soft(clamp((p-.63)/.19));
-  for(const w of [5,1]){end=base(P.arcs,B.arcs,4,true);gl.uniform1f(P.arcs.u('wide'),w);gl.uniform2f(P.arcs.u('on'),a0*1.02,a1*1.02);gl.uniform2f(P.arcs.u('off'),a0>0?1-clamp((p-.64)/.06):0,a1>0?1:0);gl.drawArrays(gl.POINTS,0,arcs.length/5);end()}
-  const show=[soft(clamp((p-.1)/.08)),soft(clamp((p-.44)/.06)),soft(clamp((p-.78)/.05))];
+  // сигналът върви малко пред камерата: нагоре към спътника, надолу към Рожен, после към базата
+  const a0=soft(clamp((p-.1)/.24)),a1=soft(clamp((p-.41)/.13)),a2=soft(clamp((p-.67)/.24));
+  if(far<1.4){
+    const side=[Math.cos(.75),0,-Math.sin(.75)],zz=unit(SAT),yy=unit(add(side,mul(zz,-dot(zz,side)))),xx=cross(yy,zz),S0=.043,roll=Math.sin(t*.12)*.1,cr=Math.cos(roll),sr=Math.sin(roll);
+    const X=add(mul(xx,cr),mul(zz,-sr)),Z=add(mul(zz,cr),mul(xx,sr));
+    const w=new Float32Array([...mul(X,S0),0,...mul(yy,S0),0,...mul(Z,S0),0,...SAT,1]);
+    gl.disable(gl.BLEND);gl.depthMask(true);
+    end=S.use(P.craft,B.craft,{a:3,n:3,q:1});gl.uniformMatrix4fv(P.craft.u('m'),false,m);gl.uniformMatrix4fv(P.craft.u('w'),false,w);gl.uniform3fv(P.craft.u('eye'),eye);gl.uniform1f(P.craft.u('t'),t%1000);gl.uniform1f(P.craft.u('on'),clamp((a0-.95)/.05));
+    gl.drawArrays(gl.TRIANGLES,0,craft.length/7);end();gl.enable(gl.BLEND);gl.depthMask(false);
+  }
+  for(const w of [5,1]){end=base(P.arcs,B.arcs,4,true);gl.uniform1f(P.arcs.u('wide'),w);gl.uniform3f(P.arcs.u('on'),a0*1.02,a1*1.02,a2*1.02);gl.uniform3f(P.arcs.u('off'),a0>0?1-clamp((p-.5)/.05):0,a1>0?1-clamp((p-.69)/.04):0,a2>0?1:0);gl.drawArrays(gl.POINTS,0,arcs.length/5);end()}
+  const show=[1,soft(clamp((p-.5)/.04)),soft(clamp((p-.88)/.04))];
   end=base(P.pins,B.pins,4);gl.uniform3fv(P.pins.u('on'),show);gl.drawArrays(gl.POINTS,0,3);end();
   labels.forEach(({e,p:q},i)=>{
     const c=[0,1,2,3].map(j=>m[j]*q[0]+m[4+j]*q[1]+m[8+j]*q[2]+m[12+j]),front=dot(q,unit(sub(eye,q)))>.08;
-    const hide=i===1?p>.66:i===0?p>.7:false;
+    const hide=i<2&&p>.24&&p<.5||i<2&&p>.7;
     e.style.opacity=front&&!hide&&c[3]>0?show[i].toFixed(2):0;
     e.style.transform=`translate(${((c[0]/c[3]+1)/2*W).toFixed(1)}px,${((1-c[1]/c[3])/2*H).toFixed(1)}px)`;
   });

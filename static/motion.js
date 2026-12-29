@@ -125,14 +125,15 @@ const root=document.documentElement, tall=matchMedia('(min-height:600px)');
 const proj=document.getElementById('projects'), inn=proj?.querySelector('.in'), track=proj?.querySelector('.cards'), cards=track?[...track.children]:[];
 let travel=0, bar;
 // Къде работим: трите текста се сменят със скрола; самият глобус е в globe.js
-const places=document.getElementById('places'), stops=places?$$('.stop',places):[], pics=places?$$('.pic',places):[], edges=[[-1,.36],[.4,.66],[.76,2]], rest=[.26,.55,.95];
+const places=document.getElementById('places'), stops=places?$$('.stop',places):[], pics=places?$$('.pic',places):[], edges=[[-1,.14],[.55,.67],[.9,2]], rest=[.06,.61,.98];
 function tour(){
   const r=places.getBoundingClientRect(),run=r.height-innerHeight; if(r.top>innerHeight||r.bottom<0||run<10)return;
-  const p=clamp(-r.top/run);
+  const p=clamp(-r.top/run);let text=0;
   stops.forEach((s,i)=>{
     const a=clamp((p-edges[i][0])/.05),b=clamp((p-edges[i][1])/.05),k=a*(1-b);
-    s.style.opacity=pics[i].style.opacity=k.toFixed(3);s.style.setProperty('--dy',(46*(1-a)-46*b).toFixed(1)+'px');s.style.pointerEvents=k>.5?'':'none';
+    s.style.opacity=pics[i].style.opacity=k.toFixed(3);s.style.setProperty('--dy',(46*(1-a)-46*b).toFixed(1)+'px');s.style.pointerEvents=k>.5?'':'none';text=Math.max(text,k);
   });
+  places.style.setProperty('--text',text.toFixed(3));
 }
 // 3D сцените се теглят след началния екран, всяка чак когато блокът ѝ наближи
 const scenes=$$('[data-scene]'), loaded={};

@@ -391,6 +391,7 @@ body:not(.home) .two .ph{width:fit-content}
 @media(max-width:900px){.stop{max-width:none}#places .view{padding-top:84px}
 .js .stop{right:var(--r);top:auto;bottom:36px;transform:translateY(var(--dy,0px))}.home .stop h3{margin:8px 0 10px}.stop .more{margin-top:18px}
 .pic{height:56%;object-position:84% 50%;-webkit-mask:linear-gradient(#000 60%,#0000);mask:linear-gradient(#000 60%,#0000)}#places .view::after{content:"";position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(transparent,var(--bg) 45%);pointer-events:none}#places .in{z-index:1}.js .stop{z-index:1}}
+#places .view::after{opacity:var(--text,1)}
 
 /* космическо време: Слънцето (sun.js) и под него Земята с Kp */
 #space{padding-top:0}#space .pinbox{margin:0 calc(-1*var(--r)) 0 calc(-1*var(--l))}
