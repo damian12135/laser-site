@@ -1,5 +1,5 @@
 {
-// Полет с радиосигнала: от София до спътник, надолу до Рожен и през океана до Антарктида. Земята стои неподвижна.
+// Полет с радиосигнала: от София до Рожен, нагоре към спътник и през океана до Антарктида. Земята стои неподвижна.
 // Чист WebGL, без библиотеки. Сушата идва от globe-data.js. Общото за сцените е в scene.js.
 const SRC=document.currentScript.src,box=document.getElementById('places'), D2R=Math.PI/180, data=window.GLOBE;
 Scene(box,document.getElementById('globe'),S=>{
@@ -35,10 +35,11 @@ for(let i=1;i<ring.length;i++){const a=at(ring[i-1][1],ring[i-1][0]),b=at(ring[i
 // Лъчите: x,y,z, място по дължината, кой лъч
 const arcs=[];
 function arc(a,b,h,n,id){for(let i=0;i<=n;i++){const k=i/n,p=mul(slerp(a,b,k),1+h*Math.sin(Math.PI*k)**.8);arcs.push(p[0],p[1],p[2],k,id)}}
-// спътникът, покрай който минава камерата, стои на едно място над Балканите
-const SAT=at(45.2,27.6,1.33);
+// спътникът, покрай който минава камерата, стои на едно място по пътя от Рожен към базата
+const KS=.2,SAT=mul(slerp(RO,BA,KS),1.36);
 const ray=(a,b,n,id)=>{for(let i=0;i<=n;i++){const k=i/n;arcs.push(...add(mul(a,1-k),mul(b,k)),k,id)}};
-ray(TU,SAT,1500,0);ray(SAT,RO,1500,1);arc(RO,BA,.3,5200,2);
+arc(TU,RO,.012,900,0);ray(RO,SAT,1700,1);
+for(let i=0;i<=5200;i++){const k=i/5200;arcs.push(...mul(slerp(unit(SAT),BA,k),1+.36*Math.cos(k*Math.PI/2)**.8),k,2)}
 const pins=[...TU,0,...RO,1,...BA,2];
 
 // Ледът на Антарктида: две картини от tools/antarctica.py, гледани отвесно над полюса и над базата
@@ -66,71 +67,76 @@ const orbit=(q,u)=>{const [a,b]=plane(q);return mul(add(mul(a,Math.cos(u)),mul(b
 const trail=[],TR=46;
 sats.forEach((q,i)=>{for(let k=0;k<TR;k++)trail.push(i,k/TR)});
 const paths=[];sats.slice(0,3).forEach(q=>{for(let i=0;i<240;i++)paths.push(...orbit(q,i*Math.PI/120),...orbit(q,(i+1)*Math.PI/120))});
-// моделът: тяло, два слънчеви панела с клетки и антена към Земята (x по посоката, y напречно, z навън)
-const tri=[],edge=[];
-const quad=(a,b,c,d,s)=>{for(const v of [a,b,c,a,c,d])tri.push(...v,s)}, line=(a,b,s)=>edge.push(...a,s,...b,s);
-{
-  const x=.3,y=.34,z=.36,v=[[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]];
-  for(const f of [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,3,7,4]])quad(...f.map(i=>v[i]),.35);
-  for(const [a,b] of [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]])line(v[a],v[b],1);
-  for(const s of [-1,1]){
-    line([0,s*y,0],[0,s*.6,0],1);quad([-.42,s*.6,0],[.42,s*.6,0],[.42,s*2.3,0],[-.42,s*2.3,0],.6);
-    for(let i=0;i<=5;i++)line([-.42,s*(.6+i*.34),0],[.42,s*(.6+i*.34),0],i%5?.5:1);
-    for(const q of [-.42,0,.42])line([q,s*.6,0],[q,s*2.3,0],q?1:.5);
-  }
-  for(let i=0;i<20;i++){const a=i*Math.PI/10,b=a+Math.PI/10,c=[Math.cos(a)*.34,Math.sin(a)*.34,-.72],d=[Math.cos(b)*.34,Math.sin(b)*.34,-.72];line(c,d,1);if(i%5===0)line(c,[0,0,-z],.6)}
-}
-
 // Спътникът отблизо: триъгълници с място, нормала и материал (0 златно фолио, 1 слънчев панел, 2 метал, 3 бяла чиния, 4 излъчвател).
-// Оси: x по посоката, y по панелите, z навън от Земята; чиниите гледат към Земята (−z).
+// Материали: 0 бял корпус, 1 слънчево крило, 2 графит, 3 чиния, 4 златна светлина, 5 двигател, 6 антенна решетка.
+// Оси: x по посоката на полета, y по крилата, z навън от Земята.
 const craft=[];
 const face=(p,n,k)=>{for(const i of [0,1,2,0,2,3])craft.push(...p[i],...(n.length===4?n[i]:n),k)};
-function box3(c,h,k){for(let i=0;i<3;i++)for(const g of [-1,1]){const u=(i+1)%3,v=(i+2)%3,n=[0,0,0];n[i]=g;face([[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{const q=[...c];q[i]+=g*h[i];q[u]+=a*h[u];q[v]+=b*h[v];return q}),n,k)}}
-function tube(a,b,r0,r1,k,N=10){const d=unit(sub(b,a)),e=unit(cross(d,Math.abs(d[0])<.9?[1,0,0]:[0,1,0])),f=cross(d,e),q=i=>add(mul(e,Math.cos(i*2*Math.PI/N)),mul(f,Math.sin(i*2*Math.PI/N)));
+const flat=(a,b,c,d,k)=>{const n=cross(sub(b,a),sub(c,a)),l=Math.hypot(...n);if(l>1e-9)face([a,b,c,d],mul(n,1/l),k)};
+// корпус от сечения [x, полуширина, полувисочина, скосяване, отместване по z]
+function loft(S,k){const ring=([x,w,h,c,z=0])=>[[w,h-c],[w-c,h],[c-w,h],[-w,h-c],[-w,c-h],[c-w,-h],[w-c,-h],[w,c-h]].map(([y,q])=>[x,y,q+z]);
+  const R=S.map(ring);for(let i=1;i<R.length;i++)for(let j=0;j<8;j++){const q=(j+1)%8;flat(R[i-1][j],R[i-1][q],R[i][q],R[i][j],k)}
+  for(const e of [R[0],R[R.length-1]]){flat(e[0],e[1],e[2],e[3],k);flat(e[4],e[5],e[6],e[7],k);flat(e[0],e[3],e[4],e[7],k)}}
+// плоча: четириъгълник в равнината xy с дебелина
+function slab(q,z,h,k,e=2){const u=q.map(([x,y])=>[x,y,z+h]),d=q.map(([x,y])=>[x,y,z-h]);flat(...u,k);flat(...d,k);for(let i=0;i<4;i++){const j=(i+1)%4;flat(u[i],u[j],d[j],d[i],e)}}
+function tube(a,b,r0,r1,k,N=12){const d=unit(sub(b,a)),e=unit(cross(d,Math.abs(d[0])<.9?[1,0,0]:[0,1,0])),f=cross(d,e),q=i=>add(mul(e,Math.cos(i*2*Math.PI/N)),mul(f,Math.sin(i*2*Math.PI/N)));
   for(let i=0;i<N;i++){const m=q(i),n=q(i+1);face([add(a,mul(m,r0)),add(a,mul(n,r0)),add(b,mul(n,r1)),add(b,mul(m,r1))],[m,n,n,m],k)}}
-function dish(c,ax,R,deep){const e=unit(cross(ax,[0,1,0])),f=cross(ax,e),N=40,M=8;
+function dish(c,ax,R,deep){const e=unit(cross(ax,[0,1,0])),f=cross(ax,e),N=48,M=8;
   const q=(i,j)=>{const a=j*2*Math.PI/N,x=i/M*R,d=add(mul(e,Math.cos(a)),mul(f,Math.sin(a)));return [add(add(c,mul(d,x)),mul(ax,deep*(i/M)**2)),unit(sub(ax,mul(d,2*deep*i/M/R)))]};
   for(let i=0;i<M;i++)for(let j=0;j<N;j++){const v=[q(i,j),q(i+1,j),q(i+1,j+1),q(i,j+1)];face(v.map(x=>x[0]),v.map(x=>x[1]),3)}
-  const F=add(c,mul(ax,R*.95));for(let j=0;j<3;j++){const a=j*2*Math.PI/3+.5;tube(q(M*.92,j*N/3+3)[0],F,.007,.007,2,5)}
-  tube(add(F,mul(ax,.03)),add(F,mul(ax,-.07)),.028,.05,4,14)}
-box3([0,0,0],[.26,.3,.4],0);box3([0,0,.41],[.28,.32,.015],2);box3([0,0,-.41],[.28,.32,.015],2);
-for(const x of [-.262,.262])for(const y of [-.302,.302])box3([x,y,0],[.012,.012,.4],2);
+  tube(c,add(c,mul(ax,R*.62)),.022,.012,2);tube(add(c,mul(ax,R*.6)),add(c,mul(ax,R*.68)),.03,.075,4,20)}
+// корпусът: удължен, скосен, с графитен пояс и светеща линия
+loft([[-.62,.17,.13,.05],[-.5,.25,.2,.07],[.34,.25,.2,.07],[.66,.13,.1,.04,-.03],[.74,.08,.06,.025,-.04]],0);
+loft([[-.2,.262,.212,.074],[.06,.262,.212,.074]],2);
 for(const g of [-1,1]){
-  tube([0,g*.3,0],[0,g*.62,0],.022,.022,2);
-  for(const x of [-.3,.3])tube([0,g*.5,0],[x,g*.64,0],.012,.012,2,6);
-  for(let i=0;i<4;i++){const y=g*(.98+i*.72);box3([0,y,0],[.4,.335,.008],1);
-    for(const x of [-.405,.405])box3([x,y,0],[.008,.34,.014],2);for(const e of [-.34,.34])box3([0,y+e,0],[.41,.008,.014],2)}
+  slab([[-.46,g*.2525],[.32,g*.2525],[.32,g*.2555],[-.46,g*.2555]],.03,.007,4,4);
+  slab([[-.46,g*.1],[-.24,g*.1],[-.24,g*.112],[-.46,g*.112]],.201,.002,4,4);slab([[.1,g*.1],[.33,g*.1],[.33,g*.112],[.1,g*.112]],.201,.002,4,4)}
+// крилата: тънки, леко стреловидни, по четири панела
+for(const g of [-1,1]){
+  tube([-.07,g*.25,0],[-.07,g*.5,0],.03,.03,2);tube([-.07,g*.4,0],[-.07,g*.44,0],.04,.04,4,16);
+  const X=y=>[.3-(y-.5)*.055,-.42+(y-.5)*.015];
+  for(let i=0;i<4;i++){const a=.5+i*.78,b=a+.75,[f0,r0]=X(a),[f1,r1]=X(b);
+    slab([[f0,g*a],[f1,g*b],[r1,g*b],[r0,g*a]],0,.007,1);
+    slab([[f0+.014,g*a],[f1+.014,g*b],[f1,g*b],[f0,g*a]],0,.012,2);slab([[r0,g*a],[r1,g*b],[r1-.014,g*b],[r0-.014,g*a]],0,.012,2)}
+  const y=.5+4*.78-.03,[f,q]=X(y);slab([[f+.014,g*y],[f-.02,g*(y+.03)],[q+.02,g*(y+.03)],[q-.014,g*y]],0,.012,2);tube([f-.02,g*(y+.015),0],[f+.03,g*(y+.015),0],.012,.006,4,8);
 }
-dish([0,0,-.46],[0,0,-1],.36,.1);tube([0,0,-.42],[0,0,-.47],.08,.08,2);
-dish([.42,0,-.2],unit([.35,0,-1]),.2,.06);tube([.26,0,-.14],[.42,0,-.19],.02,.02,2);
-tube([-.18,.2,.42],[-.18,.2,.78],.007,.004,2,6);tube([.15,-.2,.42],[.15,-.2,.6],.05,.02,2,12);
+// антенната решетка гледа към Земята, чинията напред и надолу
+loft([[-.44,.3,.018,.012,-.235],[.3,.3,.018,.012,-.235]],2);slab([[-.42,-.28],[.28,-.28],[.28,.28],[-.42,.28]],-.256,.002,6);
+tube([.6,0,-.05],[.8,0,-.1],.03,.03,2);dish([.8,0,-.12],unit([.75,0,-.65]),.3,.09);
+// двигатели отзад, звездни датчици и две тънки антени отгоре
+for(const [y,z] of [[-.085,-.05],[.085,-.05],[0,.06]]){tube([-.6,y,z],[-.7,y,z],.045,.06,2,20);tube([-.66,y,z],[-.661,y,z],.052,0,5,24)}
+tube([.2,.12,.19],[.25,.12,.27],.035,.045,2,16);tube([.2,-.12,.19],[.25,-.12,.27],.035,.045,2,16);
+for(const g of [-1,1])tube([-.4,g*.14,.19],[-.72,g*.26,.46],.008,.003,2,6);
 
-const B={craft:buf(craft),pts:buf(pts),arcs:buf(arcs),pins:buf(pins),ball:buf(ball),grid:buf(grid),trail:buf(trail),paths:buf(paths),tri:buf(tri),edge:buf(edge),bi:buf(bi,gl.ELEMENT_ARRAY_BUFFER)};
+const B={craft:buf(craft),pts:buf(pts),arcs:buf(arcs),pins:buf(pins),ball:buf(ball),grid:buf(grid),trail:buf(trail),paths:buf(paths),bi:buf(bi,gl.ELEMENT_ARRAY_BUFFER)};
 const round='float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,.35,d);';
 const P={
  trail:prog(`attribute vec2 a;uniform mat4 m;uniform vec3 eye;uniform vec4 q[${sats.length}];uniform float sp[${sats.length}],dpr,t,k;varying vec4 c;
  void main(){int i=int(a.x+.5);vec4 o=q[i];float s=sp[i],u=o.w+s*t-sign(s)*a.y*.30;float I=radians(o.x),O=radians(o.y);
  vec3 p=o.z*(cos(u)*vec3(sin(O),0.,cos(O))+sin(u)*vec3(cos(O)*cos(I),sin(I),-sin(O)*cos(I)));
  gl_Position=m*vec4(p,1.);float h=step(a.y,.001),al=k*mix(pow(1.-a.y,2.)*.34,1.,h)*smoothstep(.25,.7,distance(eye,p));
- gl_PointSize=dpr*mix(1.5,a.x<2.5?0.:4.2,h);c=vec4(mix(vec3(.45,.70,1.),vec3(1.),h),al);}`,
+ gl_PointSize=dpr*mix(1.5,4.2,h);c=vec4(mix(vec3(.45,.70,1.),vec3(1.),h),al);}`,
  `varying vec4 c;void main(){${round}gl_FragColor=vec4(c.rgb*a*c.a,0.);}`),
  paths:prog('attribute vec3 a;uniform mat4 m;void main(){gl_Position=m*vec4(a,1.);}','uniform float k;void main(){gl_FragColor=vec4(vec3(.36,.58,1.)*.22*k,0.);}'),
- body:prog('attribute vec4 a;uniform mat4 m,w;varying float s;void main(){s=a.w;gl_Position=m*w*vec4(a.xyz,1.);}',
- 'uniform float k,edge;varying float s;void main(){gl_FragColor=edge>.5?vec4(vec3(.72,.87,1.)*s*k,0.):vec4(vec3(.03,.09,.24)*(s+.4)*k,.88*k);}'),
  craft:prog(`attribute vec3 a,n;attribute float q;uniform mat4 m,w;varying vec3 o,v,wp;varying float k;void main(){o=a;k=q;v=mat3(w)*n;vec4 p=w*vec4(a,1.);wp=p.xyz;gl_Position=m*p;}`,
- `uniform vec3 eye;uniform float t,on;varying vec3 o,v,wp;varying float k;
- float h(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.5);}
- float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
- vec3 sky(vec3 d,vec3 up){float e=dot(d,up);return mix(vec3(.10,.26,.62),vec3(.02,.03,.06),smoothstep(-.75,-.1,e))+vec3(.05,.12,.3)*exp(-abs(e+.55)*7.);}
- void main(){vec3 e=normalize(eye-wp),n=normalize(v),L=normalize(vec3(-.25,.12,.95)),up=normalize(wp);if(dot(n,e)<0.)n=-n;
- vec3 base=vec3(.62,.66,.72);float gl=40.,sp=.5,mt=.6;
- if(k<.5){vec3 p=o*34.+2.*ns(o*9.);n=normalize(n+.42*(vec3(ns(p),ns(p+7.),ns(p+13.))-.5));base=vec3(1.,.70,.27);gl=22.;sp=1.1;mt=.45;}
- else if(k<1.5){vec2 g=vec2(o.x*12.5,abs(o.y)*12.5),c=abs(fract(g)-.5);float ln=smoothstep(.44,.48,max(c.x,c.y));base=mix(vec3(.022,.055,.19)*(.8+.5*h(vec3(floor(g),1.))),vec3(.34,.42,.55),ln*.8);gl=90.;sp=.9;mt=.5;}
- else if(k>2.5&&k<3.5){base=vec3(.86,.89,.94);gl=18.;sp=.15;mt=.08;}
- vec3 r=reflect(-e,n);float d=max(dot(n,L),0.),f=pow(1.-max(dot(n,e),0.),4.);
- vec3 c=base*(d*1.05+.07+vec3(.10,.20,.42)*max(-dot(n,up),0.))*(1.-mt*.55)+sky(r,up)*mix(vec3(1.),base*1.5,mt)*(mt*.8+f*.5)+mix(vec3(1.),base,mt*.6)*pow(max(dot(r,L),0.),gl)*sp;
- if(k>3.5)c=mix(vec3(.55,.5,.42)*(d+.2),vec3(1.,.82,.45)*(1.5+.4*sin(t*5.)),on);
- gl_FragColor=vec4(pow(c,vec3(.85)),1.);}`),
+ `uniform vec3 eye,L;uniform float t,on,px;varying vec3 o,v,wp;varying float k;
+ float h(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);}
+ // отражение: синя Земя отдолу, тъмно небе и две меки светли ивици като в студио
+ vec3 env(vec3 d,vec3 up){float e=dot(d,up),s=dot(d,L);return mix(vec3(.09,.27,.70),vec3(.012,.018,.04),smoothstep(-.8,-.05,e))+vec3(.10,.24,.55)*exp(-abs(e+.5)*8.)+vec3(.75,.85,1.)*(smoothstep(.55,.75,s)*.55+smoothstep(.06,0.,abs(s-.25))*.22);}
+ // тънка линия на всяка стъпка g, гладка според големината на пиксела
+ float ln(float x,float g,float w){float d=abs(fract(x/g+.5)-.5)*g;return (1.-smoothstep(w,w+px*1.3,d))*clamp(w*2.5/px,0.,1.);}
+ void main(){vec3 e=normalize(eye-wp),n=normalize(v),up=normalize(wp);if(dot(n,e)<0.)n=-n;
+ vec3 r=reflect(-e,n),base=vec3(.055,.062,.078),glow=vec3(0.);float nv=max(dot(n,e),0.),f=pow(1.-nv,4.),d=max(dot(n,L),0.),gl=60.,sp=.7,rf=.35;
+ if(k<.5){float s=max(ln(o.x+.03,.17,.0022),ln(o.y,.19,.0018)*step(.19,abs(o.z)));base=vec3(.80,.84,.90)*(.93+.07*h(floor(vec2(o.x+.03,o.y)/vec2(.17,.19)+.5)))*(1.-.75*s);gl=40.;sp=.35;rf=.16;}
+ else if(k<1.5){float y=abs(o.y)-.5;vec2 c=floor(vec2(o.x/.09,y/.13));float s=max(ln(o.x,.09,.003),ln(y,.13,.003)),b=ln(o.x,.0225,.0006)*.35;
+  base=mix(vec3(.012,.035,.16),vec3(.10,.05,.26),pow(1.-nv,1.5))*(.8+.45*h(c));base=mix(base,vec3(.40,.52,.72),max(s*.55,b));gl=140.;sp=1.1;rf=.62;}
+ else if(k>2.5&&k<3.5){base=vec3(.88,.91,.96);gl=30.;sp=.3;rf=.12;}
+ else if(k>5.5){vec2 g=vec2(o.x,o.y+.035*mod(floor(o.x/.07),2.))/.07,q=fract(g)-.5;float R=length(q),z=length(floor(g))*.55-t*3.;
+  base=vec3(.03,.036,.05);glow=vec3(1.,.70,.28)*smoothstep(.30,.18,R)*(.25+on*(.45+.75*pow(.5+.5*sin(z),3.)))+vec3(.3,.42,.6)*.25*smoothstep(.06,.0,abs(R-.40));}
+ vec3 c=base*(d*1.1+.05+vec3(.10,.22,.50)*max(-dot(n,up),0.))+env(r,up)*(rf+f*.6)*mix(vec3(1.),base+.35,.5)+vec3(1.,.97,.92)*pow(max(dot(r,L),0.),gl)*sp+glow;
+ if(k>3.5&&k<4.5)c=vec3(1.,.74,.32)*(.75+.7*on*(.7+.3*sin(t*4.)));
+ if(k>4.5&&k<5.5){float q=min(length(o.yz-vec2(-.085,-.05)),min(length(o.yz-vec2(.085,-.05)),length(o.yz-vec2(0.,.06))))/.052;c=mix(vec3(.9,1.1,1.25),vec3(.02,.13,.36),smoothstep(.0,.95,q))*(.92+.08*sin(t*9.));}
+ c=c/(1.+.18*c);gl_FragColor=vec4(pow(c,vec3(.80)),1.);}`),
  pts:prog(`attribute vec4 a;attribute float r;uniform mat4 m;uniform vec3 eye;uniform float dpr,near,t,size;varying vec4 c;
  void main(){vec3 p=a.xyz;gl_Position=m*vec4(p*1.0008,1.);float w=gl_Position.w,k=a.w;
  vec3 v=normalize(eye-p);float f=max(dot(p,v),0.);
@@ -180,12 +186,14 @@ let W=0,H=0,D=1;
 const M=at(42.55,24.6);
 const fly=k=>{const p=slerp(RO,BA,k),q=slerp(RO,BA,k+.01),d=unit(sub(q,mul(p,dot(p,q)))),e=unit(cross([0,1,0],p)),n=cross(p,e);
   return [Math.asin(p[1])/D2R,Math.atan2(p[0],p[2])/D2R,Math.atan2(dot(d,e),dot(d,n))/D2R]};
-const over=(p,k,h,pitch,fov,o)=>{const [la,lo,az]=fly(k);return [p,la,lo,h,[az,pitch],fov,o]};
+// спирка по пътя Рожен – база: дял от пътя, градуси встрани, височина, поглед (точка или [отклонение, наклон])
+const leg=(p,k,side,h,look,fov,o)=>{const [la,lo,az]=fly(k),u=at(la,lo),e=unit(cross([0,1,0],u)),n=cross(u,e),A=(az+90)*D2R,q=unit(add(u,mul(add(mul(n,Math.cos(A)),mul(e,Math.sin(A))),Math.tan(side*D2R))));
+  return [p,Math.asin(q[1])/D2R,Math.atan2(q[0],q[2])/D2R,h,look.length===2?[az+look[0],look[1]]:look,fov,o]};
 const keys=[
   [0,34.2,23.4,.17,M,30,1],[.13,37.2,23.2,.105,at(42.75,24),30,1],
-  [.23,37.2,23.2,.19,at(44.4,26.4,1.22),38,.5],[.3,38.9,24.4,.275,SAT,40,.4],[.35,40.6,25.8,.37,SAT,42,.3],[.4,41.1,27.6,.455,SAT,44,.25],
-  [.455,39.6,27.2,.37,at(42.6,25.4),40,.5],[.55,35.6,25.2,.13,at(42.1,24.9),30,1],[.68,36.6,25,.1,at(42,24.8),30,1],
-  over(.735,.03,.2,-32,40,.4),over(.8,.33,.42,-35,46,.1),over(.86,.66,.4,-37,44,.2),[.925,-47,-55,.47,at(-66,-61),40,1],[1,-52,-59,.4,at(-69.5,-63),42,1]
+  [.2,36.8,23.9,.1,at(42.3,24.1),30,1],[.3,36.6,25,.1,at(42,24.8),30,1],[.43,36.9,24.9,.115,at(42,24.7),31,1],
+  leg(.5,.035,2,.2,SAT,42,.4),leg(.55,.105,2.5,.275,SAT,42,.35),leg(.6,.144,3.2,.335,SAT,44,.3),leg(.65,.158,3.8,.43,SAT,46,.25),
+  leg(.71,.2,4,.475,[0,-34],48,.15),leg(.76,.4,1,.46,[0,-35],46,.1),leg(.84,.66,0,.42,[0,-37],44,.2),[.91,-47,-55,.47,at(-66,-61),40,1],[1,-52,-59,.4,at(-69.5,-63),42,1]
 ];
 const frame=(la,lo)=>{const u=at(la,lo),e=unit(cross([0,1,0],u));return [u,e,cross(u,e)]};
 const path=keys.map(([p,la,lo,h,look,fov,o])=>{
@@ -236,33 +244,27 @@ return now=>{
   end=base(P.grid,B.grid,3);gl.uniform1f(P.grid.u('k'),1-near);gl.drawArrays(gl.LINES,0,grid.length/3);end();
   end=base(P.pts,B.pts,4,true);gl.uniform1f(P.pts.u('near'),near);gl.uniform1f(P.pts.u('size'),W>900?9:11);gl.drawArrays(gl.POINTS,0,pts.length/5);end();
   // другите сателити се скриват, когато камерата е ниско над България
-  const sky=clamp((Math.hypot(...eye)-1.13)/.12)*(1-.75*clamp((p-.86)/.04));
+  const sky=clamp((Math.hypot(...eye)-1.13)/.12)*(1-.75*clamp((p-.86)/.04))*clamp((p-.44)/.04);
   if(sky>0){
     end=base(P.paths,B.paths,3);gl.uniform1f(P.paths.u('k'),sky);gl.drawArrays(gl.LINES,0,paths.length/3);end();
     end=base(P.trail,B.trail,2);gl.uniform4fv(P.trail.u('q'),satQ);gl.uniform1fv(P.trail.u('sp'),satV);gl.uniform1f(P.trail.u('k'),sky);gl.drawArrays(gl.POINTS,0,trail.length/2);end();
-    for(const q of sats.slice(0,3)){
-      const u=q[3]+q[4]*(t%1000),c=orbit(q,u),z=unit(c),x=unit(sub(orbit(q,u+.01*Math.sign(q[4])),c)),y=cross(z,x),k=clamp((.86-p)/.03)*sky*clamp((far-.7)/.3)*clamp((Math.hypot(...sub(eye,c))-.3)/.4),Z=.046;
-      if(k<=0)continue;
-      const w=new Float32Array([...mul(x,Z),0,...mul(y,Z),0,...mul(z,Z),0,...c,1]);
-      for(const [b,l,type,e] of [[B.tri,tri,gl.TRIANGLES,0],[B.edge,edge,gl.LINES,1]]){end=base(P.body,b,4);gl.uniformMatrix4fv(P.body.u('w'),false,w);gl.uniform1f(P.body.u('k'),k);gl.uniform1f(P.body.u('edge'),e);gl.drawArrays(type,0,l.length/4);end()}
-    }
   }
   // сигналът върви малко пред камерата: нагоре към спътника, надолу към Рожен, после към базата
-  const a0=soft(clamp((p-.1)/.24)),a1=soft(clamp((p-.41)/.13)),a2=soft(clamp((p-.67)/.24));
-  if(far<1.4){
-    const side=[Math.cos(.75),0,-Math.sin(.75)],zz=unit(SAT),yy=unit(add(side,mul(zz,-dot(zz,side)))),xx=cross(yy,zz),S0=.043,roll=Math.sin(t*.12)*.1,cr=Math.cos(roll),sr=Math.sin(roll);
-    const X=add(mul(xx,cr),mul(zz,-sr)),Z=add(mul(zz,cr),mul(xx,sr));
-    const w=new Float32Array([...mul(X,S0),0,...mul(yy,S0),0,...mul(Z,S0),0,...SAT,1]);
+  const a0=soft(clamp((p-.12)/.17)),a1=soft(clamp((p-.44)/.13)),a2=soft(clamp((p-.61)/.27));
+  if(p>.44&&p<.82){
+    const zz=unit(SAT),q=slerp(RO,BA,KS+.02),xx=unit(sub(q,mul(zz,dot(q,zz)))),yy=cross(zz,xx),S0=.05,roll=-.14+Math.sin(t*.12)*.05,cr=Math.cos(roll),sr=Math.sin(roll);
+    const Y=add(mul(yy,cr),mul(zz,sr)),Z=add(mul(zz,cr),mul(yy,-sr)),L=unit(add(add(mul(xx,-.55),mul(zz,.55)),mul(yy,-.6)));
+    const w=new Float32Array([...mul(xx,S0),0,...mul(Y,S0),0,...mul(Z,S0),0,...SAT,1]);
     gl.disable(gl.BLEND);gl.depthMask(true);
-    end=S.use(P.craft,B.craft,{a:3,n:3,q:1});gl.uniformMatrix4fv(P.craft.u('m'),false,m);gl.uniformMatrix4fv(P.craft.u('w'),false,w);gl.uniform3fv(P.craft.u('eye'),eye);gl.uniform1f(P.craft.u('t'),t%1000);gl.uniform1f(P.craft.u('on'),clamp((a0-.95)/.05));
+    end=S.use(P.craft,B.craft,{a:3,n:3,q:1});gl.uniformMatrix4fv(P.craft.u('m'),false,m);gl.uniformMatrix4fv(P.craft.u('w'),false,w);gl.uniform3fv(P.craft.u('eye'),eye);gl.uniform1f(P.craft.u('t'),t%1000);gl.uniform1f(P.craft.u('on'),clamp((a1-.95)/.05));gl.uniform3fv(P.craft.u('L'),L);gl.uniform1f(P.craft.u('px'),far/S0/(H*D)*.85);
     gl.drawArrays(gl.TRIANGLES,0,craft.length/7);end();gl.enable(gl.BLEND);gl.depthMask(false);
   }
-  for(const w of [5,1]){end=base(P.arcs,B.arcs,4,true);gl.uniform1f(P.arcs.u('wide'),w);gl.uniform3f(P.arcs.u('on'),a0*1.02,a1*1.02,a2*1.02);gl.uniform3f(P.arcs.u('off'),a0>0?1-clamp((p-.5)/.05):0,a1>0?1-clamp((p-.69)/.04):0,a2>0?1:0);gl.drawArrays(gl.POINTS,0,arcs.length/5);end()}
-  const show=[1,soft(clamp((p-.5)/.04)),soft(clamp((p-.88)/.04))];
+  for(const w of [5,1]){end=base(P.arcs,B.arcs,4,true);gl.uniform1f(P.arcs.u('wide'),w);gl.uniform3f(P.arcs.u('on'),a0*1.02,a1*1.02,a2*1.02);gl.uniform3f(P.arcs.u('off'),a0>0?1-clamp((p-.44)/.05):0,a1>0?1-clamp((p-.7)/.04):0,a2>0?1:0);gl.drawArrays(gl.POINTS,0,arcs.length/5);end()}
+  const show=[1,soft(clamp((p-.27)/.04)),soft(clamp((p-.87)/.04))];
   end=base(P.pins,B.pins,4);gl.uniform3fv(P.pins.u('on'),show);gl.drawArrays(gl.POINTS,0,3);end();
   labels.forEach(({e,p:q},i)=>{
     const c=[0,1,2,3].map(j=>m[j]*q[0]+m[4+j]*q[1]+m[8+j]*q[2]+m[12+j]),front=dot(q,unit(sub(eye,q)))>.08;
-    const hide=i<2&&p>.24&&p<.5||i<2&&p>.7;
+    const hide=i<2&&p>.46;
     e.style.opacity=front&&!hide&&c[3]>0?show[i].toFixed(2):0;
     e.style.transform=`translate(${((c[0]/c[3]+1)/2*W).toFixed(1)}px,${((1-c[1]/c[3])/2*H).toFixed(1)}px)`;
   });

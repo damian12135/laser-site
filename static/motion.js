@@ -125,7 +125,7 @@ const root=document.documentElement, tall=matchMedia('(min-height:600px)');
 const proj=document.getElementById('projects'), inn=proj?.querySelector('.in'), track=proj?.querySelector('.cards'), cards=track?[...track.children]:[];
 let travel=0, bar;
 // Къде работим: трите текста се сменят със скрола; самият глобус е в globe.js
-const places=document.getElementById('places'), stops=places?$$('.stop',places):[], pics=places?$$('.pic',places):[], edges=[[-1,.14],[.55,.67],[.9,2]], rest=[.06,.61,.98];
+const places=document.getElementById('places'), stops=places?$$('.stop',places):[], pics=places?$$('.pic',places):[], edges=[[-1,.15],[.28,.42],[.88,2]], rest=[.06,.36,.98];
 function tour(){
   const r=places.getBoundingClientRect(),run=r.height-innerHeight; if(r.top>innerHeight||r.bottom<0||run<10)return;
   const p=clamp(-r.top/run);let text=0;
