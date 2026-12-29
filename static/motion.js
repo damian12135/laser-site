@@ -137,8 +137,8 @@ function tour(){
 }
 // 3D сцените се теглят след началния екран, всяка чак когато блокът ѝ наближи
 const scenes=$$('[data-scene]'), loaded={};
-const files=document.currentScript.src.replace(/[^/]*$/,'');
-const script=f=>loaded[f]??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=files+f;s.onload=ok;s.onerror=no;document.body.append(s)});
+const files=document.currentScript.src.replace(/[^/]*$/,''), ver=document.currentScript.src.split('?')[1];
+const script=f=>loaded[f]??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=files+f+(ver?'?'+ver:'');s.onload=ok;s.onerror=no;document.body.append(s)});
 const near=new IntersectionObserver(list=>{for(const {isIntersecting,target:e} of list)if(isIntersecting){
   near.unobserve(e);
   e.dataset.scene.split(' ').reduce((q,f)=>q.then(()=>script(f+'.js')),script('scene.js')).catch(()=>e.classList.add('still'));

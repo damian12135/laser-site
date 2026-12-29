@@ -11,6 +11,7 @@
   {{sun}} {{space}} {{space7}}           космическото време: Слънцето и Kp в началната, 7 дни
   {{w ключ поле}}                        стойност от метеостанцията, напр. {{w temp now}}
 """
+import hashlib
 import html
 import json
 import re
@@ -247,6 +248,15 @@ def languages(path):
     return out
 
 
+def version():
+    """Отпечатък на static/: сменя адреса на стиловете и скриптовете, за да не остава старо в браузъра."""
+    h = hashlib.sha1()
+    for f in sorted((ROOT / "static").rglob("*")):
+        if f.is_file():
+            h.update(f.name.encode() + f.read_bytes())
+    return h.hexdigest()[:8]
+
+
 def nested(page):
     """Страниците в en/ и ru/ ползват общите файлове от горната папка."""
     files = r"(?<![\w/.])(?=(?:img|fonts)/|(?:logo|favicon)\.|style\.css|(?:lenis\.min|site|motion)\.js)"
@@ -341,6 +351,7 @@ def main():
     shutil.rmtree(DIST, ignore_errors=True)
     shutil.copytree(ROOT / "static", DIST)
     layout = (ROOT / "src/layout.html").read_text(encoding="utf8")
+    layout = re.sub(r'(style\.css|(?:lenis\.min|motion)\.js)"', rf'\1?v={version()}"', layout)
     urls = []
     for i18n.lang in LANGS:
         out = DIST if i18n.lang == "bg" else DIST / i18n.lang

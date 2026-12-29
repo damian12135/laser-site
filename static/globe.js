@@ -47,7 +47,7 @@ const ice=['ice.webp','ice-base.webp'].map((f,i)=>{
   im.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,tx);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
     const af=gl.getExtension('EXT_texture_filter_anisotropic');if(af)gl.texParameteri(gl.TEXTURE_2D,af.TEXTURE_MAX_ANISOTROPY_EXT,8);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);for(const w of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,w,gl.CLAMP_TO_EDGE);q.on=1};
-  q.load=()=>{q.load=()=>{};im.src=new URL('img/'+f,SRC)};return q;
+  q.load=()=>{q.load=()=>{};im.src=new URL('img/'+f+new URL(SRC).search,SRC)};return q;
 });
 // Плътна тъмна сфера, която скрива гърба, и ореолът около нея
 const ball=[],bi=[],U=128,V=96;
