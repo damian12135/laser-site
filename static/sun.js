@@ -54,7 +54,7 @@ const P={
 };
 const sp=new Float32Array(cnt*4);spots.forEach((s,i)=>sp.set([...s.c,s.k],i*4));
 return now=>{
-  const {W,H,D}=S,small=W<=900,p=S.p(),t=(now/1000)%4000,e=soft(clamp((S.enter()-.3)/.65));
+  const {W,H,D}=S,small=W<=900,p=S.p(),t=(now/1000)%4000,e=soft(clamp(S.enter()+p*1.5-.4)); // събира се, докато блокът влиза и още малко след като спре
   const R=(small?Math.min(W*.34,H*.2):Math.min(W*.24,H*.33))*(1+.09*p),c=small?[.22,.34]:[.42,.02],r=[2*R/W,2*R/H];
   const y=-.5+p*1.5+t*.018,x=.12,cy=Math.cos(y),sy=Math.sin(y),cx=Math.cos(x),sx=Math.sin(x);
   const m=[cy,0,-sy, sy*sx,cx,cy*sx, sy*cx,-sx,cy*cx], inv=[m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]];
