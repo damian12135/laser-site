@@ -409,3 +409,4 @@ body:not(.home) .two .ph{width:fit-content}
 @media(max-width:900px) and (max-height:700px){.pinbox .tag{font-size:13px;bottom:12px}.now{bottom:100px}.now .t{font-size:46px}#space.dark .now dt small{display:none}}
 .pinbox canvas,.pinbox .pic{-webkit-mask:linear-gradient(#000 80%,#0000);mask:linear-gradient(#000 80%,#0000)}@media(max-width:900px){.pinbox .pic{-webkit-mask:linear-gradient(#000 60%,#0000);mask:linear-gradient(#000 60%,#0000)}}
 .cr,.card .cr{position:relative;z-index:1;margin-top:10px;font-size:13px;line-height:1.45;color:var(--soft);max-width:62ch}.cr a{color:inherit}.hero p.cr{font-size:13px;margin-top:20px}
+#places .view::before{content:"";position:absolute;inset:0 0 auto;height:210px;background:linear-gradient(#03070fd9 40%,#03070f00);pointer-events:none;z-index:1}#places h2{z-index:2}
