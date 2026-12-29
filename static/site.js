@@ -1,5 +1,5 @@
 {
-const bar=document.getElementById('bar'), burger=bar.querySelector('button'), menu=document.getElementById('menu');
+const bar=document.getElementById('bar'), burger=bar.querySelector('button'), menu=document.getElementById('menu'), menuText=burger.textContent;
 const home=document.body.classList.contains('home');
 // Менюто горе е прозрачно върху снимката и става плътно, щом тръгнеш надолу
 const solid=()=>bar.classList.toggle('on',scrollY>(home?90:24));
@@ -11,7 +11,7 @@ const lenis=new Lenis({autoRaf:true,lerp:.09,respectReducedMotion:false});
 window.lenis=lenis;
 // На телефон менюто се отваря на цял екран
 function toggle(open){
-  bar.classList.toggle('open',open);burger.setAttribute('aria-expanded',open);burger.textContent=open?'Затвори':'Меню';
+  bar.classList.toggle('open',open);burger.setAttribute('aria-expanded',open);burger.textContent=open?burger.dataset.close:menuText;
   for(const e of document.querySelectorAll('#top,main,footer'))e.inert=open;
   open?lenis.stop():lenis.start();
 }
@@ -56,7 +56,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('securitypolicyviolation',e=>{
   if(!wait||!/frame|child/.test(e.effectiveDirective))return;
-  const p=document.createElement('p');p.textContent='Този преглед не допуска външни видеа. В публикувания сайт видеото тръгва тук.';wait.replaceChildren(p);
+  const p=document.createElement('p');p.textContent={en:'This preview does not allow external videos. On the published site the video plays here.',ru:'Этот предпросмотр не допускает внешние видео. На опубликованном сайте видео запускается здесь.'}[document.documentElement.lang]||'Този преглед не допуска външни видеа. В публикувания сайт видеото тръгва тук.';wait.replaceChildren(p);
 });
 
 // Новини: филтър по година

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bg">
+<html lang="{{lang}}">
 <head>
 <meta charset="utf-8">
 {{base}}<meta name="viewport" content="width=device-width,initial-scale=1">
@@ -14,20 +14,22 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="{{kind}}">
-<a class="skip" href="{{main}}">Към съдържанието</a>
-<div id="bar" role="banner"><a class="logo" href="index.html"><img src="logo.svg" alt="LASER Lab, начална страница" width="154" height="40"></a>
-<button type="button" aria-expanded="false" aria-controls="menu">Меню</button>
-<nav id="menu" aria-label="Главно меню" data-lenis-prevent><ul>
-{{menu}}</ul></nav></div>
+<a class="skip" href="{{main}}">{{t Към съдържанието}}</a>
+<div id="bar" role="banner"><a class="logo" href="index.html"><img src="logo.svg" alt="{{t LASER Lab, начална страница}}" width="154" height="40"></a>
+<button type="button" aria-expanded="false" aria-controls="menu" data-close="{{t Затвори}}">{{t Меню}}</button>
+<nav id="menu" aria-label="{{t Главно меню}}" data-lenis-prevent><ul>
+{{menu}}</ul></nav>
+<nav class="lang" aria-label="{{t Език}}"><ul>
+{{languages}}</ul></nav></div>
 {{top}}
 <main id="main">
 {{body}}
 </main>
-<footer class="dark"><div class="in"><a href="index.html"><img src="logo.svg" alt="LASER Lab, начална страница" width="177" height="46"></a><p>Лаборатория за земно и космическо радио<br>Технически университет – София</p></div>
-<div class="in low"><span>© {{year}} LASER Lab. Всички права запазени.</span><ul>
-<li><a href="privacy.html">Поверителност</a></li>
-<li><a href="terms.html">Условия за ползване</a></li>
-<li><a href="accessibility.html">Достъпност</a></li>
+<footer class="dark"><div class="in"><a href="index.html"><img src="logo.svg" alt="{{t LASER Lab, начална страница}}" width="177" height="46"></a><p>{{t Лаборатория за земно и космическо радио}}<br>{{t Технически университет – София}}</p></div>
+<div class="in low"><span>© {{year}} LASER Lab. {{t Всички права запазени.}}</span><ul>
+<li><a href="privacy.html">{{t Поверителност}}</a></li>
+<li><a href="terms.html">{{t Условия за ползване}}</a></li>
+<li><a href="accessibility.html">{{t Достъпност}}</a></li>
 </ul></div></footer>
 <script src="lenis.min.js"></script>
 <script src="site.js"></script>

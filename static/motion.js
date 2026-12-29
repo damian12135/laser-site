@@ -29,10 +29,10 @@ document.addEventListener('pointermove',e=>{
 // Числата от метеостанцията се броят до стойността си
 function count(e){
   const t=[...e.childNodes].find(n=>n.nodeType===3&&/\d/.test(n.data)); if(!t)return;
-  const full=t.data, m=full.match(/-?\d+(,\d+)?/), end=parseFloat(m[0].replace(',','.')), d=(m[1]||',').length-1; let t0;
+  const full=t.data, m=full.match(/-?\d+([.,]\d+)?/), end=parseFloat(m[0].replace(',','.')), d=(m[1]||',').length-1, sep=(m[1]||',')[0]; let t0;
   requestAnimationFrame(function step(now){
     t0??=now; const k=clamp((now-t0)/1300);
-    t.data=k<1?full.replace(m[0],(end*ease(k)).toFixed(d).replace('.',',')):full;
+    t.data=k<1?full.replace(m[0],(end*ease(k)).toFixed(d).replace('.',sep)):full;
     if(k<1)requestAnimationFrame(step);
   });
 }
@@ -136,7 +136,8 @@ function tour(){
 }
 // 3D сцените се теглят след началния екран, всяка чак когато блокът ѝ наближи
 const scenes=$$('[data-scene]'), loaded={};
-const script=f=>loaded[f]??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=f;s.onload=ok;s.onerror=no;document.body.append(s)});
+const files=document.currentScript.src.replace(/[^/]*$/,'');
+const script=f=>loaded[f]??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=files+f;s.onload=ok;s.onerror=no;document.body.append(s)});
 const near=new IntersectionObserver(list=>{for(const {isIntersecting,target:e} of list)if(isIntersecting){
   near.unobserve(e);
   e.dataset.scene.split(' ').reduce((q,f)=>q.then(()=>script(f+'.js')),script('scene.js')).catch(()=>e.classList.add('still'));

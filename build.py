@@ -1,12 +1,12 @@
-"""Сглобява сайта: src/<език>/*.html + src/layout.html -> dist/
+"""Сглобява сайта: src/<език>/*.html + src/layout.html -> dist/ (български), dist/en/, dist/ru/
 
 Първите редове на всяка страница са „ключ: стойност“, после празен ред и съдържанието.
 Кратки команди в съдържанието:
   {{fig файл.jpg|надпис|описание}}       снимка с надпис
   {{video адрес|постер.jpg|заглавие}}    вградено видео
-  {{news 3}} или {{news all}}             последните новини от src/bg/news-*.html
+  {{news 3}} или {{news all}}             последните новини от news-*.html
   {{projects}} {{facts}} {{pubs име}}    списъкът с проекти, данните на проекта, статиите по него
-  {{people}} {{team}}                    хората от src/bg/team.json: в началото и на страница „Екип“
+  {{people}} {{team}}                    хората от src/team.json: в началото и на страница „Екип“
   {{charts}}                             графиките на метеостанцията
   {{sun}} {{space}} {{space7}}           космическото време: Слънцето и Kp в началната, 7 дни
   {{w ключ поле}}                        стойност от метеостанцията, напр. {{w temp now}}
@@ -15,11 +15,13 @@ import html
 import json
 import re
 import shutil
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
+import i18n
 import space
 from charts import charts
+from i18n import LANGS, dec, full, t
 
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
@@ -28,10 +30,21 @@ SITE = "https://damian12135.github.io/laser-site/"
 WEATHER = json.loads((ROOT / "data/weather.json").read_text(encoding="utf8"))
 HISTORY = json.loads((ROOT / "data/history.json").read_text(encoding="utf8"))
 SPACE = json.loads((ROOT / "data/space.json").read_text(encoding="utf8"))
-TEAM = json.loads((ROOT / "src/bg/team.json").read_text(encoding="utf8"))
+TEAM = json.loads((ROOT / "src/team.json").read_text(encoding="utf8"))
 PUBS = json.loads((ROOT / "src/pubs.json").read_text(encoding="utf8"))
+PEOPLE = {p["id"]: p for p in TEAM}
 MENU = [("index.html", "Начало"), ("projects.html", "Проекти"), ("news.html", "Новини"), ("weather.html", "Метеостанция"),
         ("lab.html", "Апаратура"), ("team.html", "Екип"), ("contact.html", "Контакти")]
+
+
+def pages(lang=None):
+    """Папката със страниците на даден език, без аргумент: на този, който се сглобява."""
+    return ROOT / "src" / (lang or i18n.lang)
+
+
+def person(p):
+    """Човек от екипа: българските полета, а на другите езици върху тях са полетата от „en“ или „ru“."""
+    return p | p.get(i18n.lang, {})
 
 
 def fig(m):
@@ -49,11 +62,14 @@ def video(m):
 
 def weather(m):
     if m[1] == "since":
-        return ".".join(reversed(HISTORY["hours"][0]["t"][:10].split("-")))
+        return full(datetime.fromisoformat(HISTORY["hours"][0]["t"]))
+    if m[1] == "time":
+        at = datetime.fromisoformat(WEATHER["iso"])
+        return f"{full(at)}, {at:%H:%M}"
     v = WEATHER[m[1]]
     if m[2]:
         v = v[m[2]]
-        v = f"{v:.1f}".replace(".", ",")
+        v = dec(f"{v:.1f}")
     return str(v)
 
 
@@ -89,7 +105,7 @@ def split(path):
 def posts():
     """Новините, най-новата първа. Полетата им са в началото на всеки файл news-*.html."""
     out = []
-    for path in (ROOT / "src/bg").glob("news-*.html"):
+    for path in pages().glob("news-*.html"):
         meta, _ = split(path)
         meta = {k: v.strip() for k, v in meta.items()}
         # новина с „link“ няма своя страница и води право към проекта
@@ -108,13 +124,13 @@ def news(m):
 
 def years(_):
     ys = sorted({p["date"][:4] for p in posts()}, reverse=True)
-    return ('<div class="years" role="group" aria-label="Филтър по година"><button type="button" aria-pressed="true">Всички</button>'
+    return (f'<div class="years" role="group" aria-label="{t("Филтър по година")}"><button type="button" aria-pressed="true">{t("Всички")}</button>'
             + "".join(f'<button type="button" aria-pressed="false" data-year="{y}">{y}</button>' for y in ys) + "</div>")
 
 
 def projects():
     out = []
-    for path in (ROOT / "src/bg").glob("*.html"):
+    for path in pages().glob("*.html"):
         meta = {k: v.strip() for k, v in split(path)[0].items()}
         if meta.get("kind") == "project":
             out.append(meta | {"url": path.name})
@@ -124,7 +140,7 @@ def projects():
 def project_rows(_):
     rows = ""
     for p in projects():
-        facts = "".join(f"<div><dt>{n}</dt><dd>{p[k]}</dd></div>" for k, n in (("status", "Докъде сме"), ("period", "Период"), ("partners", "Партньори")) if p.get(k))
+        facts = "".join(f"<div><dt>{t(n)}</dt><dd>{p[k]}</dd></div>" for k, n in (("status", "Докъде сме"), ("period", "Период"), ("partners", "Партньори")) if p.get(k))
         rows += (f'<li class="row"><img src="img/{p["img"]}" alt="" loading="lazy"><div><h2><a href="{p["url"]}">{p["name"]}</a></h2>'
                  f'<p>{p["short"]}</p><dl>{facts}</dl>{credit(p["url"][:-5])}</div></li>\n')
     return rows
@@ -132,22 +148,21 @@ def project_rows(_):
 
 def credit(name):
     """Авторът на корицата на проект, от полето „credit“ в неговия файл. Без полето не се показва нищо."""
-    meta, _ = split(ROOT / f"src/bg/{name}.html")
+    meta, _ = split(pages() / f"{name}.html")
     return f'<p class="cr">{meta["credit"].strip()}</p>' if meta.get("credit") else ""
 
 
 def person_links(text):
     """„petkov, nachev“ става имена с връзка към страницата на екипа; друг текст остава същият."""
-    known = {p["id"]: p for p in TEAM}
     ids = text.split(", ")
-    if not all(i in known for i in ids):
+    if not all(i in PEOPLE for i in ids):
         return text
-    return ", ".join(f'<a href="team.html#{i}">{known[i]["name"]}</a>' for i in ids)
+    return ", ".join(f'<a href="team.html#{i}">{person(PEOPLE[i])["name"]}</a>' for i in ids)
 
 
 def facts(meta):
     rows = [("status", "Докъде сме"), ("period", "Период"), ("lead", "Ръководител"), ("team", "От LASER"), ("partners", "Партньори"), ("funding", "Финансиране")]
-    return '<dl class="facts">' + "".join(f"<div><dt>{n}</dt><dd>{person_links(meta[k])}</dd></div>" for k, n in rows if meta.get(k)) + "</dl>"
+    return '<dl class="facts">' + "".join(f"<div><dt>{t(n)}</dt><dd>{person_links(meta[k])}</dd></div>" for k, n in rows if meta.get(k)) + "</dl>"
 
 
 def pub_list(items):
@@ -156,19 +171,19 @@ def pub_list(items):
 
 
 def pubs(m):
-    return "<h2>Публикации</h2>\n" + pub_list([p for p in PUBS if m[1] in p["p"]])
+    return f"<h2>{t('Публикации')}</h2>\n" + pub_list([p for p in PUBS if m[1] in p["p"]])
 
 
 def people(_):
     return "\n".join(f'<div><img src="img/{p["id"]}.jpg" alt="" loading="lazy"><h3><a href="team.html#{p["id"]}">{p["name"]}</a></h3>'
-                     f'<p class="soft">{p["short"]}</p></div>' for p in TEAM)
+                     f'<p class="soft">{p["short"]}</p></div>' for p in map(person, TEAM))
 
 
 def team(_):
     """Ръководителят (с „mail“ в team.json) е с контакти и публикации, другите с име, титла и ORCID."""
     out, rest = "", ""
-    for p in TEAM:
-        orcid = f'<a href="https://orcid.org/{p["orcid"]}" aria-label="ORCID на {p["name"]}, {p["orcid"]}">{p["orcid"]}</a>'
+    for p in map(person, TEAM):
+        orcid = f'<a href="https://orcid.org/{p["orcid"]}" aria-label="{t("ORCID на {name}, {orcid}", name=p["name"], orcid=p["orcid"])}">{p["orcid"]}</a>'
         if not p.get("mail"):
             rest += (f'<div id="{p["id"]}"><img src="img/{p["id"]}.jpg" alt="" loading="lazy"><h2>{p["name"]}</h2>'
                      f'<p class="soft">{p["title"]}</p><p class="orcid">ORCID {orcid}</p></div>\n')
@@ -179,8 +194,8 @@ def team(_):
         works = [w for w in PUBS if p["id"] in w["a"]][:4]
         out += (f'<article class="who" id="{p["id"]}"><img src="img/{p["id"]}.jpg" alt="" loading="lazy">'
                 f'<div><h2>{p["name"]}</h2><p class="d">{p["title"]}</p><p>{p["role"]}</p><dl>'
-                + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in rows)
-                + f'</dl></div><div><h3>Последни публикации</h3>{pub_list(works)}<p><a href="https://orcid.org/{p["orcid"]}">Всички в ORCID</a></p></div></article>\n')
+                + "".join(f"<div><dt>{t(a)}</dt><dd>{b}</dd></div>" for a, b in rows)
+                + f'</dl></div><div><h3>{t("Последни публикации")}</h3>{pub_list(works)}<p><a href="https://orcid.org/{p["orcid"]}">{t("Всички в ORCID")}</a></p></div></article>\n')
     return f'{out}<div class="ppl">\n{rest}</div>'
 
 
@@ -189,16 +204,16 @@ def project_end(path):
     items = projects()
     nxt = items[([p["url"] for p in items].index(path.name) + 1) % len(items)]
     mine = [p for p in posts() if p.get("project", "").startswith(path.name + "|")]
-    near = "".join(f'<a href="{p["url"]}"><span class="d">Новина, {p["when"]}</span><b>{p["head"]}</b></a>' for p in mine)
-    near += f'<a href="{nxt["url"]}"><span class="d">Следващ проект</span><b>{nxt["name"]}</b></a>'
-    return f'<section class="band next"><div class="in"><nav class="near" aria-label="Още">{near}</nav></div></section>\n'
+    near = "".join(f'<a href="{p["url"]}"><span class="d">{t("Новина, {when}", when=p["when"])}</span><b>{p["head"]}</b></a>' for p in mine)
+    near += f'<a href="{nxt["url"]}"><span class="d">{t("Следващ проект")}</span><b>{nxt["name"]}</b></a>'
+    return f'<section class="band next"><div class="in"><nav class="near" aria-label="{t("Още")}">{near}</nav></div></section>\n'
 
 
 def redirect(link):
     """Старият адрес на страница, чието съдържание е преместено другаде."""
-    return (f'<!DOCTYPE html>\n<html lang="bg"><head><meta charset="utf-8"><title>LASER Lab</title><meta name="robots" content="noindex">'
-            f'<link rel="canonical" href="{SITE}{link.split("#")[0]}"><meta http-equiv="refresh" content="0;url={link}"></head>'
-            f'<body><a href="{link}">Страницата е преместена</a></body></html>\n')
+    return (f'<!DOCTYPE html>\n<html lang="{i18n.lang}"><head><meta charset="utf-8"><title>LASER Lab</title><meta name="robots" content="noindex">'
+            f'<link rel="canonical" href="{home(i18n.lang)}{link.split("#")[0]}"><meta http-equiv="refresh" content="0;url={link}"></head>'
+            f'<body><a href="{link}">{t("Страницата е преместена")}</a></body></html>\n')
 
 
 def menu(name, kind):
@@ -206,48 +221,82 @@ def menu(name, kind):
     out = ""
     for url, label in MENU:
         cur = "" if url != here else ' aria-current="page"' if url == name else ' aria-current="true"'
-        out += f'<li><a href="{url}"{cur}>{label}</a></li>\n'
+        out += f'<li><a href="{url}"{cur}>{t(label)}</a></li>\n'
     return out
+
+
+def home(lang):
+    """Адресът на началната страница на езика. Българската е в корена на сайта."""
+    return SITE + ("" if lang == "bg" else lang + "/")
+
+
+def same(path):
+    """Същата страница на другите езици: {език: файл}, само където я има."""
+    return {l: path.name for l in LANGS if (pages(l) / path.name).exists()}
+
+
+def languages(path):
+    """Превключвателят горе. Ако страницата още не е преведена, води към „Новини“ или към началото на другия език."""
+    out, there = "", same(path)
+    root = "" if i18n.lang == "bg" else "../"
+    for l, name in LANGS.items():
+        file = there.get(l) or ("news.html" if path.name.startswith("news") else "index.html")
+        cur = ' aria-current="true"' if l == i18n.lang else ""
+        out += (f'<li><a href="{root}{"" if l == "bg" else l + "/"}{file}" lang="{l}" hreflang="{l}" title="{name}"{cur}>'
+                f'<span aria-hidden="true">{l.upper()}</span><span class="vh">{name}</span></a></li>\n')
+    return out
+
+
+def nested(page):
+    """Страниците в en/ и ru/ ползват общите файлове от горната папка."""
+    files = r"(?<![\w/.])(?=(?:img|fonts)/|(?:logo|favicon)\.|style\.css|(?:lenis\.min|site|motion)\.js)"
+    return re.sub(r"<(?:img|link|script|button)\b[^>]*>", lambda m: re.sub(files, "../", m[0]), page)
 
 
 def article(path, meta, body):
     """Обвивката на една новина: дата, заглавие, път назад, свързан проект, съседни новини."""
     items = posts()
     i = [p["file"] for p in items].index(path.name)
-    top = (f'<section id="top" class="dark" aria-label="Начален екран">\n<div class="hero"><div class="in">'
-           f'<a class="back" href="news.html">Всички новини</a><h1>{meta["head"]}</h1><p>{meta["when"]}</p></div></div>\n</section>\n<!--nav-->\n')
+    top = (f'<section id="top" class="dark" aria-label="{t("Начален екран")}">\n<div class="hero"><div class="in">'
+           f'<a class="back" href="news.html">{t("Всички новини")}</a><h1>{meta["head"]}</h1><p>{meta["when"]}</p></div></div>\n</section>\n<!--nav-->\n')
     if body.startswith(("{{fig", '<div class="video-first"')):
         first, body = body.split("\n", 1)
         body = f'<section class="band lead"><div class="in full">{first}</div></section>\n{body}'
     end = ""
     if meta["project"]:
         url, name = meta["project"].split("|")
-        end += f'<a class="btn" href="{url}">Към проекта „{name}“</a>'
+        end += f'<a class="btn" href="{url}">{t("Към проекта „{name}“", name=name)}</a>'
     near = ""
     for label, k in (("По-нова", i - 1), ("По-стара", i + 1)):
         if 0 <= k < len(items):
-            near += f'<a href="{items[k]["url"]}"><span class="d">{label}</span><b>{items[k]["head"]}</b></a>'
-    return top + body + f'\n<section class="band next"><div class="in">{end}<nav class="near" aria-label="Други новини">{near}</nav></div></section>\n'
+            near += f'<a href="{items[k]["url"]}"><span class="d">{t(label)}</span><b>{items[k]["head"]}</b></a>'
+    return top + body + f'\n<section class="band next"><div class="in">{end}<nav class="near" aria-label="{t("Други новини")}">{near}</nav></div></section>\n'
 
 
 def seo(path, meta):
     """Етикети за търсачките и за споделяне на връзка. „index: не“ скрива страницата от тях."""
     if meta.get("index") == "не":
         return '<meta name="robots" content="noindex">\n'
-    url = SITE + ("" if path.name == "index.html" else path.name)
-    tags = {"og:type": "article" if meta.get("kind") == "article" else "website", "og:site_name": "LASER Lab", "og:locale": "bg_BG", "og:url": url,
+    file = "" if path.name == "index.html" else path.name
+    url = home(i18n.lang) + file
+    share = "share.jpg" if i18n.lang == "bg" else f"share-{i18n.lang}.jpg"
+    tags = {"og:type": "article" if meta.get("kind") == "article" else "website", "og:site_name": "LASER Lab", "og:locale": i18n.LOCALE[i18n.lang], "og:url": url,
             "og:title": meta["title"], "og:description": meta["desc"],
-            "og:image": SITE + "img/" + meta.get("image", "share.jpg")}
+            "og:image": SITE + "img/" + meta.get("image", share)}
     out = f'<link rel="canonical" href="{url}">\n'
+    there = same(path)
+    out += "".join(f'<link rel="alternate" hreflang="{l}" href="{home(l)}{file}">\n' for l in there)
+    if "en" in there:  # за всички други езици
+        out += f'<link rel="alternate" hreflang="x-default" href="{home("en")}{file}">\n'
     out += "".join(f'<meta property="{k}" content="{html.escape(v)}">\n' for k, v in tags.items())
     out += '<meta name="twitter:card" content="summary_large_image">\n'
     if path.name == "index.html":
         org = {"@context": "https://schema.org", "@type": "ResearchOrganization", "name": "LASER Lab",
-               "alternateName": "Лаборатория за земно и космическо радио", "url": SITE,
+               "alternateName": t("Лаборатория за земно и космическо радио"), "url": home(i18n.lang),
                "logo": SITE + "logo.svg", "email": "laserlab@tu-sofia.bg",
-               "address": {"@type": "PostalAddress", "streetAddress": "бул. „Св. Климент Охридски“ 8",
-                           "addressLocality": "София", "postalCode": "1756", "addressCountry": "BG"},
-               "parentOrganization": {"@type": "CollegeOrUniversity", "name": "Технически университет – София",
+               "address": {"@type": "PostalAddress", "streetAddress": t("бул. „Св. Климент Охридски“ 8"),
+                           "addressLocality": t("София"), "postalCode": "1756", "addressCountry": "BG"},
+               "parentOrganization": {"@type": "CollegeOrUniversity", "name": t("Технически университет – София"),
                                       "url": "https://tu-sofia.bg/"}}
         out += f'<script type="application/ld+json">{json.dumps(org, ensure_ascii=False)}</script>\n'
     return out
@@ -270,30 +319,39 @@ def render(path, layout):
     body = re.sub(r"\{\{fig (.+?)\}\}", fig, body)
     body = re.sub(r"\{\{video (.+?)\}\}", video, body)
     body = re.sub(r"\{\{w (\w+) ?(\w*)\}\}", weather, body)
-    home = path.name == "index.html"
-    out = layout.replace("{{title}}", meta["title"]).replace("{{desc}}", html.escape(meta["desc"]))
-    out = out.replace("{{kind}}", "home" if home else "sub " + meta.get("kind", ""))
+    front = path.name == "index.html"
+    out = re.sub(r"\{\{t (.+?)\}\}", lambda m: t(m[1]), layout).replace("{{lang}}", i18n.lang)
+    out = out.replace("{{languages}}", languages(path)).replace("{{title}}", meta["title"]).replace("{{desc}}", html.escape(meta["desc"]))
+    out = out.replace("{{kind}}", "home" if front else "sub " + meta.get("kind", ""))
     out = out.replace("{{menu}}", menu(path.name, meta.get("kind")))
-    out = out.replace("{{main}}", ("" if home else path.name) + "#main").replace("{{year}}", str(date.today().year))
+    out = out.replace("{{main}}", ("" if front else path.name) + "#main").replace("{{year}}", str(date.today().year))
     # 404 се отваря от произволен адрес, затова връзките в нея тръгват от началото на сайта
-    out = out.replace("{{base}}", f'<base href="{SITE}">\n' if path.name == "404.html" else "")
+    out = out.replace("{{base}}", f'<base href="{home(i18n.lang)}">\n' if path.name == "404.html" else "")
     out = out.replace("{{seo}}", seo(path, meta))
+    if path.name == "404.html" and i18n.lang == "bg":  # GitHub Pages показва тази 404 и за грешен адрес в en/ и ru/
+        out = out.replace("<head>", '<head>\n<script>{const m=location.pathname.match(/\\/(en|ru)\\//);if(m)location.replace("' + SITE + '"+m[1]+"/404.html")}</script>', 1)
     if meta.get("kind") == "legal":
         out = out.replace(f'<li><a href="{path.name}"', f'<li><a aria-current="page" href="{path.name}"')
     top, rest = body.split("<!--nav-->") if "<!--nav-->" in body else ("", body)
-    return sharp(out.replace("{{top}}", top).replace("{{body}}", rest))
+    out = sharp(out.replace("{{top}}", top).replace("{{body}}", rest))
+    return out if i18n.lang == "bg" else nested(out)
 
 
 def main():
     shutil.rmtree(DIST, ignore_errors=True)
     shutil.copytree(ROOT / "static", DIST)
     layout = (ROOT / "src/layout.html").read_text(encoding="utf8")
-    for page in sorted((ROOT / "src/bg").glob("*.html")):
-        link = split(page)[0].get("link")
-        (DIST / page.name).write_text(redirect(link.strip()) if link else render(page, layout), encoding="utf8")
-        print(page.name)
-    urls = [SITE + p.name.replace("index.html", "") for p in sorted((ROOT / "src/bg").glob("*.html"))
-            if not re.search(r"^(index: не|link: )", p.read_text(encoding="utf8"), re.M)]
+    urls = []
+    for i18n.lang in LANGS:
+        out = DIST if i18n.lang == "bg" else DIST / i18n.lang
+        out.mkdir(exist_ok=True)
+        for page in sorted(pages().glob("*.html")):
+            head = split(page)[0]
+            link = head.get("link")
+            (out / page.name).write_text(redirect(link.strip()) if link else render(page, layout), encoding="utf8")
+            if not link and head.get("index", "").strip() != "не":
+                urls.append(home(i18n.lang) + page.name.replace("index.html", ""))
+        print(i18n.lang, len(list(out.glob("*.html"))))
     shutil.copy(ROOT / "data/history.json", DIST)
     shutil.copy(ROOT / "data/weather.json", DIST)
     shutil.copy(ROOT / "data/space.json", DIST)

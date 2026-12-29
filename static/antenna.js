@@ -2,7 +2,7 @@
 // Логопериодична антена: в началото е от светещи линии, при скрол металните части долитат и се сглобяват.
 // Дължините на прътите следват f = c / 2L за 50–1000 MHz. Това е схематичен модел, не чертеж на истинската антена.
 // Моделът се описва в build(): за друг модел (например от STL) се подава списък от части със същите полета.
-const box=document.getElementById('about'), mhz=document.getElementById('mhz'), range=mhz.textContent;
+const box=document.getElementById('about'), mhz=document.getElementById('mhz'), range=mhz.textContent, mhzUnit=range.split(' ').pop();
 Scene(box,document.getElementById('ant'),S=>{
 const {gl,prog,buf,use}=S;
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), mix=(a,b,k)=>a+(b-a)*k, soft=k=>k*k*(3-2*k);
@@ -120,7 +120,7 @@ return now=>{
     const r=quads(now);gl.bindBuffer(gl.ARRAY_BUFFER,BR);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(r),gl.DYNAMIC_DRAW);
     draw(BR,r.length/10,[1,.80,.42],1);
   }
-  const v=work>.5?'≈ '+Math.round(150/(3*T**at)/10)*10+' MHz':range;if(v!==shown)mhz.textContent=shown=v;
+  const v=work>.5?'≈ '+Math.round(150/(3*T**at)/10)*10+' '+mhzUnit:range;if(v!==shown)mhz.textContent=shown=v;
 };
 });
 }

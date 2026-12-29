@@ -1,0 +1,16 @@
+title: Weather station – LASER Lab
+desc: Temperature, wind, humidity, pressure and rain from the LASER weather station at TU-Sofia, with charts for 24 hours and 7 days, plus space weather from NOAA.
+kind: listing
+
+<section id="top" class="dark" aria-label="Intro">
+<img src="img/roof-back.jpg" alt="" style="object-position:50% 38%">
+<div class="hero"><div class="in"><h1>Weather station</h1><p>The weather above TU-Sofia, measured by our station, and space weather from NOAA.</p></div></div>
+</section>
+<!--nav-->
+<section class="band"><div class="in">
+{{charts}}
+<p class="note soft">Last update: {{w time}}, Bulgarian time. The data is refreshed about every half hour. For wind and rain the line shows the highest value in each interval, while the number above it is the latest reading. The station sends its values without a time, so the times on the charts are calculated and may be slightly off. The history has been collected since {{w since}}, and the seven-day chart fills up with each day.</p>
+</div></section>
+<section class="band tint" id="space"><div class="in"><h2>Space weather</h2>
+{{space7}}
+</div></section>
